@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { eventStatusLabels, eventStatusNotice, getEventCategoryLabel, isTrustedTicketUrl, type Event } from "@/features/events/domain";
+import { hasEventTimeElapsed } from "@/features/events/domain/event-availability";
 
 function formatEventDate(value: string) {
   return new Intl.DateTimeFormat(
@@ -37,7 +38,8 @@ export function EventDetailsView({
     ? `${event.price.amountFrom} ر.س`
     : "يحدد لاحقًا";
 
-  const canBook = event.status === "published" && isTrustedTicketUrl(
+  const hasElapsed = hasEventTimeElapsed(event);
+  const canBook = event.status === "published" && !hasElapsed && isTrustedTicketUrl(
     event.ticketProvider,
     event.ticketUrl
   );
@@ -226,7 +228,7 @@ export function EventDetailsView({
                     <span aria-hidden="true">↗</span>
                   </button>
                   <p className="text-center text-sm leading-6 text-brand-copper">
-                    {preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
+                    {preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : hasElapsed ? "انتهى موعد هذه الفعالية. الحجز مغلق." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
                   </p>
                 </>
               )}
