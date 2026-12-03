@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { EventDetailsView } from "@/features/events/components/EventDetailsView";
 import { getPublicEventService } from "@/features/events/server/public-event-service";
 
-// Instant navigation disabled: cacheComponents is not enabled.
+
 export const dynamic = "force-dynamic";
 
 
@@ -24,7 +24,7 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: "ط§ظ„ظپط¹ط§ظ„ظٹط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©",
+      title: "الفعالية غير موجودة",
       robots: {
         index: false,
         follow: false,
@@ -33,12 +33,12 @@ export async function generateMetadata({
   }
 
   const description = event.status === "cancelled"
-    ? `طھظ… ط¥ظ„ط؛ط§ط، ظپط¹ط§ظ„ظٹط© ${event.titleAr} ظپظٹ ط¬ط¯ط©طŒ ظˆط§ظ„ط­ط¬ط² ط؛ظٹط± ظ…طھط§ط­.`
+    ? `تم إلغاء فعالية ${event.titleAr} في جدة، والحجز غير متاح.`
     : event.status === "ended"
-      ? `ط§ظ†طھظ‡طھ ظپط¹ط§ظ„ظٹط© ${event.titleAr} ظپظٹ ط¬ط¯ط©طŒ ظˆط§ظ„ط­ط¬ط² ظ…ط؛ظ„ظ‚.`
+      ? `انتهت فعالية ${event.titleAr} في جدة، والحجز مغلق.`
       : event.status === "sold_out"
-        ? `ظ†ظپط¯طھ طھط°ط§ظƒط± ظپط¹ط§ظ„ظٹط© ${event.titleAr} ظپظٹ ط¬ط¯ط© ط­ط§ظ„ظٹظ‹ط§.`
-        : event.descriptionAr ?? `ط§ظƒطھط´ظپ طھظپط§طµظٹظ„ ${event.titleAr} ظپظٹ ط¬ط¯ط© ظˆط§ط­ط¬ط² ط¹ط¨ط± ط§ظ„ظ…ظ†طµط© ط§ظ„ط±ط³ظ…ظٹط©.`;
+        ? `نفدت تذاكر فعالية ${event.titleAr} في جدة حاليًا.`
+        : event.descriptionAr ?? `اكتشف تفاصيل ${event.titleAr} في جدة واحجز عبر المنصة الرسمية.`;
 
   const image =
     event.coverImageUrl ?? event.imageUrl;

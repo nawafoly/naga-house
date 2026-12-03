@@ -8,7 +8,7 @@ import { getEventCategoryLabel } from "@/features/events/domain";
 import { getPublicCardGridLayout } from "@/features/events/components/public-card-grid-layout";
 import { getPublicEventService } from "@/features/events/server/public-event-service";
 
-// Instant navigation disabled: cacheComponents is not enabled.
+
 export const dynamic = "force-dynamic";
 
 
@@ -71,17 +71,17 @@ export default async function EventsPage({
           <div className="mt-5 lg:flex lg:items-end lg:justify-between lg:gap-12">
             <div>
               <h1 className="text-5xl font-extrabold leading-tight sm:text-7xl lg:text-8xl">
-                ط¬ظ…ظٹط¹ <span className="text-brand-orange">ط§ظ„ظپط¹ط§ظ„ظٹط§طھ</span>
+                جميع <span className="text-brand-orange">الفعاليات</span>
               </h1>
               <p className="mt-5 max-w-3xl text-lg leading-9 text-brand-cream/85 sm:text-xl">
-                ط§ظƒطھط´ظپ طھط¬ط§ط±ط¨ ط¬ط¯ط© ظپظٹ ظ…ظƒط§ظ† ظˆط§ط­ط¯طŒ ظˆط§ط®طھط± ط§ظ„ظپط¹ط§ظ„ظٹط© ط§ظ„ظ„ظٹ طھظ†ط§ط³ط¨ظƒ.
+                اكتشف تجارب جدة في مكان واحد، واختر الفعالية اللي تناسبك.
               </p>
             </div>
             <Link
               href="/categories"
               className="mt-7 inline-flex w-fit items-center gap-3 rounded-full border border-brand-cream/30 bg-brand-cream/10 px-6 py-3.5 font-bold text-brand-cream transition hover:bg-brand-cream/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange lg:mt-0"
             >
-              طھطµظپط­ ط§ظ„طھطµظ†ظٹظپط§طھ <span aria-hidden="true">â†گ</span>
+              تصفح التصنيفات <span aria-hidden="true">←</span>
             </Link>
           </div>
           <div className="relative z-40 mt-10 max-w-4xl">
@@ -98,7 +98,7 @@ export default async function EventsPage({
         <div className="mx-auto w-full max-w-[1600px]">
           <div className="mb-11 rounded-[28px] border border-brand-green/15 bg-[#fffaf0] p-5 shadow-[0_10px_30px_rgba(34,34,34,0.06)] sm:p-6">
             <p className="mb-4 text-sm font-bold text-brand-green">
-              طھطµظپظٹط© ط­ط³ط¨ ط§ظ„طھطµظ†ظٹظپ
+              تصفية حسب التصنيف
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -110,7 +110,7 @@ export default async function EventsPage({
                     : "border-brand-green/20 bg-brand-cream text-brand-green hover:border-brand-copper hover:bg-brand-orange/15"
                 }`}
               >
-                ط§ظ„ظƒظ„
+                الكل
               </Link>
               {categories.map((item) => {
                 const isActive = category === item;
@@ -135,13 +135,13 @@ export default async function EventsPage({
           {hasActiveFilters && (
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <p className="font-medium text-brand-cream/80">
-                ط¹ط¯ط¯ ط§ظ„ظ†طھط§ط¦ط¬: <span className="font-extrabold text-brand-orange">{events.length}</span>
+                عدد النتائج: <span className="font-extrabold text-brand-orange">{events.length}</span>
               </p>
               <Link
                 href="/events"
                 className="rounded-full border border-brand-orange/50 px-5 py-2.5 font-bold text-brand-orange transition hover:bg-brand-orange/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
               >
-                ظ…ط³ط­ ط§ظ„ظپظ„ط§طھط±
+                مسح الفلاتر
               </Link>
             </div>
           )}
@@ -160,23 +160,23 @@ export default async function EventsPage({
             <div className="rounded-[30px] border border-brand-green/15 bg-[#fffaf0] px-6 py-20 text-center">
               <h2 className="text-3xl font-extrabold text-brand-green sm:text-4xl">
                 {!hasPublishedEvents
-                  ? "ظپط¹ط§ظ„ظٹط§طھ ط¬ط¯ط© ظ‚ط±ظٹط¨ظ‹ط§"
+                  ? "فعاليات جدة قريبًا"
                   : hasActiveFilters
-                    ? "ظ…ط§ ظ„ظ‚ظٹظ†ط§ ظپط¹ط§ظ„ظٹط§طھ ظ…ط·ط§ط¨ظ‚ط©"
-                    : "ظ„ط§ طھظˆط¬ط¯ ظپط¹ط§ظ„ظٹط§طھ ظپظٹ ط¬ط¯ط© ط­ط§ظ„ظٹظ‹ط§"}
+                    ? "ما لقينا فعاليات مطابقة"
+                    : "لا توجد فعاليات في جدة حاليًا"}
               </h2>
               <p className="mt-5 text-lg text-brand-ink/70">
                 {!hasPublishedEvents
-                  ? "ظ†ط¹ظ…ظ„ ط¹ظ„ظ‰ ط¥ط¶ط§ظپط© ظپط¹ط§ظ„ظٹط§طھ ط¬ط¯ظٹط¯ط©. ط³طھط¸ظ‡ط± ظ‡ظ†ط§ ظپظˆط± ظ†ط´ط±ظ‡ط§ ط±ط³ظ…ظٹظ‹ط§."
+                  ? "نعمل على إضافة فعاليات جديدة. ستظهر هنا فور نشرها رسميًا."
                   : hasActiveFilters
-                    ? "ط¬ط±ظ‘ط¨ ظƒظ„ظ…ط© ط¨ط­ط« ظ…ط®طھظ„ظپط© ط£ظˆ ط§ط®طھط± طھطµظ†ظٹظپظ‹ط§ ط¢ط®ط±."
-                    : "ط³طھط¸ظ‡ط± ظ‡ظ†ط§ ط§ظ„ظپط¹ط§ظ„ظٹط§طھ ط§ظ„ط¬ط¯ظٹط¯ط© ط¨ظ…ط¬ط±ط¯ طھظˆظپط±ظ‡ط§."}
+                    ? "جرّب كلمة بحث مختلفة أو اختر تصنيفًا آخر."
+                    : "ستظهر هنا الفعاليات الجديدة بمجرد توفرها."}
               </p>
               <Link
                 href={hasActiveFilters && hasPublishedEvents ? "/events" : "/"}
                 className="mt-8 inline-flex rounded-full bg-brand-orange px-7 py-3.5 font-bold text-brand-ink transition hover:bg-brand-green hover:text-brand-cream"
               >
-                {hasActiveFilters && hasPublishedEvents ? "ظ…ط³ط­ ط§ظ„ظپظ„ط§طھط±" : "ط§ظ„ط¹ظˆط¯ط© ظ„ظ„ط±ط¦ظٹط³ظٹط©"}
+                {hasActiveFilters && hasPublishedEvents ? "مسح الفلاتر" : "العودة للرئيسية"}
               </Link>
             </div>
           )}
