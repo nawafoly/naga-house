@@ -1,5 +1,9 @@
 /** Google-only visitor identity. Cannot confer admin permissions. */
 import { cookies } from "next/headers";
+import {
+  EMAIL_SESSION_COOKIE,
+  emailVisitorByToken,
+} from "./email-session";
 import { getAdminDb } from "@/features/admin/server/auth";
 import { randomToken, sha256 } from "@/features/admin/server/crypto";
 
@@ -26,7 +30,17 @@ export async function visitorByToken(token: string | undefined): Promise<Visitor
 }
 
 export async function currentVisitor(): Promise<Visitor | null> {
-  return visitorByToken((await cookies()).get(SESSION_COOKIE)?.value);
+  const jar = await cookies();
+
+  const googleVisitor = await visitorByToken(
+    jar.get(SESSION_COOKIE)?.value
+  );
+
+  if (googleVisitor) return googleVisitor;
+
+  return emailVisitorByToken(
+    jar.get(EMAIL_SESSION_COOKIE)?.value
+  );
 }
 
 export async function revokeVisitorSession(token: string | undefined): Promise<void> {

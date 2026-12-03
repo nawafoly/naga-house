@@ -46,14 +46,16 @@ test("Google callback uses distinct cookie and visitor session, never admin sess
   assert.match(adminCallback, /createSessionForGoogle/);
 });
 
-test("visitor signup exposes Google only and no open password endpoints", () => {
+test("visitor signup and login offer both Google and email forms", () => {
   const login = source("../src/app/login/page.tsx");
   const signup = source("../src/app/signup/page.tsx");
   assert.match(login, /\/api\/visitor\/google\/start/);
   assert.match(signup, /\/api\/visitor\/google\/start/);
-  assert.doesNotMatch(login, /<form/);
-  assert.doesNotMatch(signup, /<form/);
+  assert.match(login, /EmailLoginForm/);
+  assert.match(signup, /EmailSignupForm/);
   assert.doesNotMatch(source("../migrations/0002_visitor_google.sql"), /password_hash/);
+  assert.match(source("../src/features/visitors/components/email-login-form.tsx"), /\/api\/visitor\/email\/login/);
+  assert.match(source("../src/features/visitors/components/email-signup-form.tsx"), /\/api\/visitor\/email\/register/);
   const logout = source("../src/app/api/visitor/logout/route.ts");
   assert.match(logout, /request.headers.get\("origin"\)/);
 });
