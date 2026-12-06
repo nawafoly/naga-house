@@ -44,6 +44,8 @@ export default defineConfig(({ mode }) => {
         AUTH_GOOGLE_SECRET: bindings.secret(),
         AUTH_SECRET: bindings.secret(),
         ADMIN_BOOTSTRAP_EMAIL: bindings.secret(),
+        RESEND_API_KEY: bindings.secret(),
+        AUTH_EMAIL_FROM: bindings.secret(),
       },
     }),
   };
