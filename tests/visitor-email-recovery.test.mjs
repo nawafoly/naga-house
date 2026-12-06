@@ -33,8 +33,8 @@ function apply(db, hash = "reset-token") {
     const affected = [
       db.prepare(passwordSql).run("new-hash", "new-salt", 600000, now, "visitor", "visitor", hash, now).changes,
       db.prepare(consumeSql).run(now, "visitor", hash, now).changes,
-      db.prepare(sessionsSql).run(now, "visitor").changes,
-      db.prepare(revokeTokensSql).run(now, "visitor").changes,
+      db.prepare(sessionsSql).run(now, "visitor", "visitor", hash, now).changes,
+      db.prepare(revokeTokensSql).run(now, "visitor", "visitor", hash, now).changes,
     ];
     db.exec("COMMIT");
     return affected;
@@ -49,7 +49,8 @@ test("recovery updates password, verifies pending email, revokes sessions and to
   try {
     assert.deepEqual(apply(db), [1, 1, 1, 1]);
     const user = db.prepare("SELECT password_hash,email_verified_at FROM visitor_email_users").get();
-    assert.deepEqual(user, { password_hash: "new-hash", email_verified_at: now });
+    assert.equal(user.password_hash, "new-hash");
+    assert.equal(user.email_verified_at, now);
     assert.equal(db.prepare("SELECT revoked_at FROM visitor_email_sessions").get().revoked_at, now);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM visitor_email_tokens WHERE consumed_at IS NULL").get().n, 0);
     assert.deepEqual(apply(db), [0, 0, 0, 0]);
@@ -61,7 +62,7 @@ test("wrong recovery token never changes password", () => {
   try {
     const result = apply(db, "wrong-token");
     assert.equal(result[0], 0);
-    assert.equal(result[1], 0);
+    assert.deepEqual(result, [0, 0, 0, 0]);
     assert.equal(db.prepare("SELECT password_hash FROM visitor_email_users").get().password_hash, "old");
   } finally { db.close(); }
 });
