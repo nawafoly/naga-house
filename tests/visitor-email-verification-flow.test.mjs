@@ -17,8 +17,15 @@ test("confirmation requires deliberate same-origin POST and validates a one-use 
   assert.match(postSection, /request\.headers\.get\("origin"\)/);
   assert.match(postSection, /consumed_at IS NULL/);
   assert.match(postSection, /expires_at > \?/);
-  assert.match(postSection, /RETURNING visitor_id/);
+  assert.match(postSection, /verifyPassword\(password, row\)/);
+  assert.match(postSection, /isLoginBlocked\(limitKey\)/);
+  assert.match(postSection, /recordLoginFailure\(limitKey\)/);
+  assert.match(postSection, /await db\.batch\(\[/);
+  assert.match(postSection, /changes\[0\]\?\.meta\?\.changes !== 1/);
+  assert.match(postSection, /changes\[1\]\?\.meta\?\.changes !== 1/);
   const page = read("../src/app/verify-email/page.tsx");
   assert.match(page, /method="post"/);
   assert.match(page, /name="token"/);
+  assert.match(page, /name="password"/);
+  assert.match(page, /type="password"/);
 });
