@@ -19,4 +19,10 @@ test("repeat registration with a mismatched password does not disclose account e
   assert.match(route, /if \(existing\?\.email_verified_at\) return generic\(\)/);
   assert.match(route, /if \(google\) return generic\(\)/);
 });
-\ntest("public email registration is off at both API and UI, while Google remains available", () => {\n  assert.match(policy, /export const publicEmailSignupEnabled = false/);\n  assert.match(route, /if \(!publicEmailSignupEnabled\) \{[\\s\\S]*?EMAIL_SIGNUP_PAUSED/);\n  assert.match(signup, /publicEmailSignupEnabled \? <[>]/);\n  assert.match(signup, /\/api\/visitor\/google\/start/);\n});\n
+
+test("public email registration is off at both API and UI, while Google remains available", () => {
+  assert.match(policy, /export const publicEmailSignupEnabled = false/);
+  assert.match(route, /if \(!publicEmailSignupEnabled\) \{[\s\S]*?EMAIL_SIGNUP_PAUSED/);
+  assert.match(signup, /publicEmailSignupEnabled \? <>/);
+  assert.match(signup, /\/api\/visitor\/google\/start/);
+});
