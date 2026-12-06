@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/features/admin/server/auth";
 import { randomToken, sha256 } from "@/features/admin/server/crypto";
-import { hashPassword, validPassword } from "@/features/visitors/server/password";
+import { hashPassword, validPassword, verifyPassword } from "@/features/visitors/server/password";
 import { isLoginBlocked, recordLoginFailure } from "@/features/visitors/server/login-limit";
 import { emailSenderConfig, sendVerificationEmail } from "@/features/visitors/server/send-verification";
 
@@ -35,9 +35,22 @@ export async function POST(request: NextRequest) {
     const db = getAdminDb();
     const google = await db.prepare("SELECT id FROM visitor_users WHERE email = ? COLLATE NOCASE LIMIT 1").bind(email).first<{ id: string }>();
     if (google) return generic(); // Never automatically link Google and password identities.
-    const existing = await db.prepare("SELECT id,email_verified_at FROM visitor_email_users WHERE email = ? COLLATE NOCASE LIMIT 1")
-      .bind(email).first<{ id: string; email_verified_at: string | null }>();
+    const existing = await db.prepare(`SELECT id, email_verified_at, password_hash, password_salt, password_iterations
+      FROM visitor_email_users WHERE email = ? COLLATE NOCASE LIMIT 1`)
+      .bind(email).first<{
+        id: string;
+        email_verified_at: string | null;
+        password_hash: string;
+        password_salt: string;
+        password_iterations: number;
+      }>();
     if (existing?.email_verified_at) return generic();
+    // Repeated registration must prove knowledge of the original pending password.
+    // Otherwise a third party could trigger verification links for an account they do not control.
+    if (existing && !(await verifyPassword(input.password, existing))) {
+      await recordLoginFailure(limitKey);
+      return generic();
+    }
     if (!existing) {
       const hashed = await hashPassword(input.password);
       await db.prepare(`INSERT OR IGNORE INTO visitor_email_users
