@@ -15,6 +15,8 @@ interface D1Query {
 }
 interface D1Database {
   prepare(sql: string): D1Query;
+  /** Cloudflare D1 batch commits all statements atomically. */
+  batch(statements: D1Query[]): Promise<Array<{ success: boolean; meta?: { changes?: number } }>>;
 }
 
 type AdminRow = { id: string; google_sub: string; email: string; display_name: string | null; role: "owner" | "admin" | "editor"; status: "active" | "disabled" };
