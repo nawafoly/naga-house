@@ -20,9 +20,11 @@ export default async function VerifyEmail({
         <h1 className="mb-5 text-3xl font-extrabold">تأكيد البريد الإلكتروني</h1>
         {valid ? (
           <>
-            <p className="mb-6 leading-8">اضغط الزر لتأكيد ملكية بريدك وتفعيل حساب NAGA HOUSE.</p>
+            <p className="mb-6 leading-8">لتفعيل حساب NAGA HOUSE، أدخل كلمة المرور التي اخترتها عند التسجيل ثم اضغط تأكيد.</p>
             <form method="post" action="/api/visitor/email/verify">
               <input type="hidden" name="token" value={token} />
+              <label htmlFor="naga-verify-password" className="mb-2 block text-sm font-semibold">كلمة المرور</label>
+              <input id="naga-verify-password" name="password" type="password" autoComplete="current-password" required minLength={12} maxLength={128} className="mb-5 w-full rounded-xl border border-[#f8eedb]/30 bg-[#222222] p-3 text-[#f8eedb]" />
               <button type="submit" className="w-full rounded-xl bg-[#ed8b52] px-6 py-4 font-bold text-[#222222]">
                 تأكيد البريد
               </button>
