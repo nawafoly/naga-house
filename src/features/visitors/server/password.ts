@@ -29,26 +29,43 @@ export function validPassword(password: unknown): password is string {
     new TextEncoder().encode(password).length <= 1024;
 }
 
+/**
+ * Cloudflare production Workers limit each native PBKDF2 call to 100,000
+ * iterations. This is a versioned six-stage chained PBKDF2-SHA256 KDF:
+ * six sequential 100,000-iteration derivations, NOT a single standard
+ * 600,000-iteration PBKDF2 operation. Never change the chain or salt
+ * format without a password-hash format migration.
+ *
+ * The existing schema's password_iterations=600000 denotes total work.
+ * Email identities are empty on staging when this scheme is introduced.
+ */
+const PBKDF2_ROUNDS = 6;
+const PBKDF2_PER_ROUND = ITERATIONS / PBKDF2_ROUNDS;
+const KDF_DOMAIN = new TextEncoder().encode("NAGA-HOUSE-PBKDF2-CHAIN-v1");
+
 async function derive(
   password: string,
   salt: Uint8Array,
   iterations: number
 ): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: new Uint8Array(salt), iterations, hash: "SHA-256" },
-    key,
-    HASH_BYTES * 8
-  );
-
-  return new Uint8Array(bits);
+  if (iterations !== ITERATIONS) throw new Error("UNSUPPORTED_PASSWORD_HASH");
+  let material: Uint8Array<ArrayBuffer> = new TextEncoder().encode(password);
+  for (let round = 0; round < PBKDF2_ROUNDS; round++) {
+    const key = await crypto.subtle.importKey(
+      "raw", material, "PBKDF2", false, ["deriveBits"]
+    );
+    // Domain separation avoids reusing the same salt across chain stages.
+    const roundSalt = new Uint8Array(salt.length + KDF_DOMAIN.length + 1);
+    roundSalt.set(salt, 0);
+    roundSalt.set(KDF_DOMAIN, salt.length);
+    roundSalt[roundSalt.length - 1] = round;
+    material = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: roundSalt, iterations: PBKDF2_PER_ROUND, hash: "SHA-256" },
+      key,
+      HASH_BYTES * 8
+    ));
+  }
+  return material;
 }
 
 export async function hashPassword(password: string) {
