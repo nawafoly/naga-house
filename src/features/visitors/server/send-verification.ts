@@ -1,13 +1,19 @@
 import { env } from "cloudflare:workers";
 
-/** Send only from an already-verified sending domain. Never log tokens or keys. */
-export async function sendVerificationEmail(email: string, url: string): Promise<void> {
+/** Fail closed before creating accounts when the sender is not configured. */
+export function emailSenderConfig(): { apiKey: string; from: string } {
   const bindings = env as unknown as Record<string, unknown>;
   const apiKey = bindings.RESEND_API_KEY;
   const from = bindings.AUTH_EMAIL_FROM;
-  if (typeof apiKey !== "string" || !apiKey || typeof from !== "string" || !from) {
+  if (typeof apiKey !== "string" || !apiKey.trim() || typeof from !== "string" || !from.trim()) {
     throw new Error("EMAIL_PROVIDER_NOT_CONFIGURED");
   }
+  return { apiKey, from };
+}
+
+/** Send only from an already-verified sending domain. Never log tokens or keys. */
+export async function sendVerificationEmail(email: string, url: string): Promise<void> {
+  const { apiKey, from } = emailSenderConfig();
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
