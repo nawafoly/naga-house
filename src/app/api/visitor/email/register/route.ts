@@ -3,7 +3,7 @@ import { getAdminDb } from "@/features/admin/server/auth";
 import { randomToken, sha256 } from "@/features/admin/server/crypto";
 import { hashPassword, validPassword } from "@/features/visitors/server/password";
 import { isLoginBlocked, recordLoginFailure } from "@/features/visitors/server/login-limit";
-import { sendVerificationEmail } from "@/features/visitors/server/send-verification";
+import { emailSenderConfig, sendVerificationEmail } from "@/features/visitors/server/send-verification";
 
 const headers = { "Cache-Control": "no-store" };
 const generic = () => NextResponse.json({ success: true, message: "إذا كان البريد مؤهلاً، ستصلك تعليمات التأكيد." }, { headers });
@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
   const limitKey = `registration:${email}`;
   try {
     if (await isLoginBlocked(limitKey)) return generic();
+    // Do not leave an unverified user record when email sending is not configured.
+    emailSenderConfig();
     const db = getAdminDb();
     const google = await db.prepare("SELECT id FROM visitor_users WHERE email = ? COLLATE NOCASE LIMIT 1").bind(email).first<{ id: string }>();
     if (google) return generic(); // Never automatically link Google and password identities.
