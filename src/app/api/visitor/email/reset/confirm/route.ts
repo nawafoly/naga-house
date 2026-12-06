@@ -82,12 +82,18 @@ export async function POST(request: NextRequest) {
       db.prepare(`
         UPDATE visitor_email_sessions SET revoked_at = ?
         WHERE visitor_id = ? AND revoked_at IS NULL
-      `).bind(now, row.id),
+          AND EXISTS (SELECT 1 FROM visitor_email_tokens
+            WHERE visitor_id = ? AND token_hash = ? AND purpose = 'reset_password'
+              AND consumed_at = ?)
+      `).bind(now, row.id, row.id, tokenHash, now),
       db.prepare(`
         UPDATE visitor_email_tokens SET consumed_at = ?
         WHERE visitor_id = ? AND purpose IN ('verify_email', 'reset_password')
           AND consumed_at IS NULL
-      `).bind(now, row.id),
+          AND EXISTS (SELECT 1 FROM visitor_email_tokens
+            WHERE visitor_id = ? AND token_hash = ? AND purpose = 'reset_password'
+              AND consumed_at = ?)
+      `).bind(now, row.id, row.id, tokenHash, now),
     ]);
     if (results[0]?.meta?.changes !== 1 || results[1]?.meta?.changes !== 1) {
       return result(request, "invalid");
