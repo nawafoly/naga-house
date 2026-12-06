@@ -13,7 +13,7 @@ test("pending registration requires the previously chosen password before resend
 });
 
 test("repeat registration with a mismatched password does not disclose account existence", () => {
-  assert.match(route, /if \(existing && !\(await verifyPassword\(input\.password, existing\)\)\) \{\s*await recordLoginFailure\(limitKey\);\s*return generic\(\);/);
+  assert.match(route, /if \(existing && !\(await verifyPassword\(input\.password, existing\)\)\) \{\s*(?:failureStage = "rate_limit_update";\s*)?await recordLoginFailure\(limitKey\);\s*return generic\(\);/);
   assert.match(route, /if \(existing\?\.email_verified_at\) return generic\(\)/);
   assert.match(route, /if \(google\) return generic\(\)/);
 });
