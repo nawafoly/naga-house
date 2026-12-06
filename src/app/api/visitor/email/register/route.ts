@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicEmailSignupEnabled } from "@/features/visitors/email-signup-policy";
 import { getAdminDb } from "@/features/admin/server/auth";
 import { randomToken, sha256 } from "@/features/admin/server/crypto";
 import { hashPassword, validPassword, verifyPassword } from "@/features/visitors/server/password";
@@ -11,6 +12,9 @@ const LIMIT = 4096;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
+  if (!publicEmailSignupEnabled) {
+    return NextResponse.json({ error: "EMAIL_SIGNUP_PAUSED" }, { status: 503, headers });
+  }
   if (request.headers.get("origin") !== request.nextUrl.origin) return new Response("Forbidden", { status: 403, headers });
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return new Response("Unsupported media type", { status: 415, headers });
   if (Number(request.headers.get("content-length") || 0) > LIMIT) return new Response("Payload too large", { status: 413, headers });
