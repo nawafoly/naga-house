@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { eventStatusLabels, eventStatusNotice, getEventCategoryLabel, isTrustedTicketUrl, type Event } from "@/features/events/domain";
 import { hasEventTimeElapsed } from "@/features/events/domain/event-availability";
+import { formatSaudiEventDate } from "@/features/events/domain/event-date";
 import { isTechnicalTestEvent } from "@/features/events/domain/technical-test-event";
 
 function formatEventDate(value: string) {
@@ -48,7 +49,7 @@ export function EventDetailsView({
 
   const eventDate = event.startAt
     ? formatEventDate(event.startAt)
-    : null;
+    : event.eventDate ? formatSaudiEventDate(event.eventDate) : null;
 
   const eventTime = event.startAt
     ? formatEventTime(event.startAt)
@@ -119,6 +120,7 @@ export function EventDetailsView({
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 text-base font-semibold text-brand-cream sm:text-lg">
                 <span>{primarySchedule}</span>
                 {eventTime && <span>{eventTime}</span>}
+                {!eventTime && event.eventDate && event.scheduleLabel && <span>{event.scheduleLabel}</span>}
                 <span className="rounded-full border border-brand-orange/50 bg-brand-orange/20 px-4 py-1.5 font-bold text-brand-cream">
                   {hasPrice ? `يبدأ من ${price}` : price}
                 </span>
@@ -154,6 +156,7 @@ export function EventDetailsView({
                   {eventTime}
                 </p>
               )}
+              {!eventTime && event.eventDate && event.scheduleLabel && <p className="mt-2 text-base font-semibold text-brand-ink/75">{event.scheduleLabel}</p>}
             </section>
 
             <section className="rounded-[28px] border border-brand-green/15 bg-[#fffaf0] p-6 shadow-[0_10px_25px_rgba(34,34,34,0.05)] sm:p-7">
