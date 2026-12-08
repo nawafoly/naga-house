@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { isTechnicalTestEvent } from "../domain/technical-test-event";
+import { formatSaudiEventDate } from "../domain/event-date";
 
 import {
   eventStatusLabels,
@@ -33,6 +34,7 @@ export function EventCard({ event, eager = false, preview = false }: EventCardPr
   const schedule =
     event.startAt !== undefined
       ? formatEventDate(event.startAt)
+      : event.eventDate ? formatSaudiEventDate(event.eventDate)
       : event.scheduleLabel ?? "متاح للحجز";
 
   return (
