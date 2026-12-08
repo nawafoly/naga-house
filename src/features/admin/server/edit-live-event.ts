@@ -23,6 +23,7 @@ type LiveRow = {
   category: string;
   venue: string;
   start_at: string | null;
+  event_date: string | null;
   schedule_label: string | null;
   amount_from: number | null;
   ticket_provider: string;
@@ -46,7 +47,7 @@ export async function editLiveEvent(
       confirmationSlug.length > 120) return "invalid";
 
   const row = await db.prepare(`SELECT slug, status, updated_at, title_ar, title_en,
-    description_ar, image_url, category, venue, start_at, schedule_label,
+    description_ar, image_url, category, venue, start_at, event_date, schedule_label,
     amount_from, ticket_provider, ticket_url
     FROM events WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
     .bind(eventId).first<LiveRow>();
@@ -72,12 +73,12 @@ export async function editLiveEvent(
         eventId, row.slug, row.status, expectedUpdatedAt),
     db.prepare(`UPDATE events SET
       title_ar = ?, title_en = ?, description_ar = ?, image_url = ?,
-      category = ?, venue = ?, start_at = ?, schedule_label = ?,
+      category = ?, venue = ?, start_at = ?, event_date = ?, schedule_label = ?,
       amount_from = ?, ticket_provider = ?, ticket_url = ?, updated_at = ?
       WHERE id = ? AND slug = ? AND status = ?
         AND updated_at = ? AND deleted_at IS NULL`)
       .bind(input.titleAr, input.titleEn, input.descriptionAr, input.imageUrl,
-        input.category, input.venue, input.startAt, input.scheduleLabel,
+        input.category, input.venue, input.startAt, input.eventDate ?? null, input.scheduleLabel,
         input.amountFrom, input.ticketProvider, input.ticketUrl, now,
         eventId, row.slug, row.status, expectedUpdatedAt),
   ]);
