@@ -119,3 +119,19 @@ test("failed event update rolls back the publication audit in the same D1 batch"
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM admin_audit_logs").get().n, 0);
   } finally { sqlite.close(); }
 });
+
+test("publication rejects expired or date-hidden drafts without changing audit logs", async () => {
+  const { sqlite, db, ids } = setup();
+  try {
+    sqlite.prepare("UPDATE events SET event_date = ? WHERE id = ?").run("2026-11-12", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "invalid");
+    sqlite.prepare("UPDATE events SET event_date = NULL, schedule_label = ? WHERE id = ?")
+      .run("الخميس 12 نوفمبر 2026، فتح الأبواب 8:30 مساءً", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "invalid");
+    sqlite.prepare("UPDATE events SET event_date = ?, schedule_label = ? WHERE id = ?")
+      .run("2099-01-12", "الساعة تعلن لاحقًا", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "published");
+    const logs = sqlite.prepare("SELECT action FROM admin_audit_logs WHERE entity_id = ?").all(ids.draft);
+    assert.deepEqual(logs.map((row) => row.action), ["event.publish"]);
+  } finally { sqlite.close(); }
+});
