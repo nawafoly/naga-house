@@ -21,6 +21,7 @@ type AdminEvent = {
   status: string;
   city: string;
   start_at: string | null;
+  event_date: string | null;
   schedule_label: string | null;
   updated_at: string;
 };
@@ -43,7 +44,7 @@ export default async function AdminEvents({
 
   let events: AdminEvent[];
   try {
-    const result = await getAdminDb().prepare(`SELECT id, slug, title_ar, status, city, start_at, schedule_label, updated_at
+    const result = await getAdminDb().prepare(`SELECT id, slug, title_ar, status, city, start_at, event_date, schedule_label, updated_at
       FROM events WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100`)
       .all<AdminEvent>();
     events = result.results;
@@ -138,7 +139,7 @@ export default async function AdminEvents({
                     </td>
                     <td className="p-4">{getAdminCityLabel(event.city)}</td>
                     <td className="p-4">{isEventLifecycleStatus(event.status) ? eventStatusLabels[event.status] : event.status}</td>
-                    <td className="p-4">{getAdminEventSchedule(event.start_at, event.schedule_label)}</td>
+                    <td className="p-4">{getAdminEventSchedule(event.start_at, event.schedule_label, event.event_date)}</td>
                     {canPublish && (
                       <td className="p-4">
                         {event.status === "draft" ? (
