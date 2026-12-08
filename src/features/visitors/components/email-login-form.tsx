@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 export function EmailLoginForm() {
   const [busy, setBusy] = useState(false);
