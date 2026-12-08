@@ -6,6 +6,7 @@ import test from "node:test";
 import { editDraftEvent, nextDraftEditVersion } from "../src/features/admin/server/edit-draft-event.ts";
 
 const migration = readFileSync(new URL("../migrations/0001_admin_foundation.sql", import.meta.url), "utf8");
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
 
 test("draft edit versions advance within the same millisecond or after clock skew", () => {
   const previous = "2026-11-04T11:16:08.070Z";
@@ -18,6 +19,7 @@ function setup() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   sqlite.exec(migration);
+  sqlite.exec(eventDateMigration);
   const actor = crypto.randomUUID();
   sqlite.prepare("INSERT INTO admin_users (id,google_sub,email,role) VALUES (?,?,?,'owner')")
     .run(actor, "google-sub", "owner@example.test");
