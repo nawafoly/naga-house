@@ -4,7 +4,15 @@ import test from "node:test";
 
 import { stagingRobotsHeader } from "../src/lib/staging-robots.ts";
 
-test("staging worker opts out of search indexing", () => {
+test("current and legacy staging workers opt out of search indexing", () => {
+  assert.equal(
+    stagingRobotsHeader("naga-house-staging.housenaga95.workers.dev"),
+    "noindex, nofollow"
+  );
+  assert.equal(
+    stagingRobotsHeader("NAGA-HOUSE-STAGING.HOUSENAGA95.WORKERS.DEV."),
+    "noindex, nofollow"
+  );
   assert.equal(
     stagingRobotsHeader("naga-house-staging.nagahouse3.workers.dev"),
     "noindex, nofollow"
@@ -21,6 +29,8 @@ test("production, alternate, and lookalike hosts keep normal SEO", () => {
     "nagahouse.com",
     "www.nagahouse.com",
     "naga-house-staging.nagahouse3.workers.dev.attacker.test",
+    "naga-house-staging.housenaga95.workers.dev.attacker.test",
+    "naga-house.housenaga95.workers.dev",
     "",
   ]) {
     assert.equal(stagingRobotsHeader(hostname), null, hostname);
