@@ -79,11 +79,9 @@ export function isTrustedTicketUrl(
     return false;
   }
 
-  if (provider === "direct") {
-    return true;
-  }
-
-  if (provider === "other") {
+  // Direct checkout is not implemented by NAGA HOUSE. Do not link visitors
+  // to an arbitrary external host under a provider label we cannot verify.
+  if (provider === "direct" || provider === "other") {
     return false;
   }
 
