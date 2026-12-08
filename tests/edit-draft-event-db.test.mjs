@@ -63,6 +63,7 @@ function setup() {
     category: "music",
     venue: "قاعة جدة",
     startAt: null,
+    eventDate: "2099-01-12",
     scheduleLabel: "يعلن لاحقًا",
     amountFrom: 95,
     ticketProvider: "webook",
@@ -75,9 +76,10 @@ test("editing a draft persists validated fields and one transaction audit", asyn
   const { sqlite, db, actor, eventId, previous, valid } = setup();
   try {
     assert.equal(await editDraftEvent(db, actor, eventId, previous, valid), "updated");
-    const row = sqlite.prepare("SELECT title_ar, description_ar, amount_from, status, updated_at FROM events WHERE id = ?").get(eventId);
+    const row = sqlite.prepare("SELECT title_ar, description_ar, event_date, amount_from, status, updated_at FROM events WHERE id = ?").get(eventId);
     assert.equal(row.title_ar, valid.titleAr);
     assert.equal(row.description_ar, valid.descriptionAr);
+    assert.equal(row.event_date, "2099-01-12");
     assert.equal(row.amount_from, 95);
     assert.equal(row.status, "draft");
     assert.notEqual(row.updated_at, previous);
