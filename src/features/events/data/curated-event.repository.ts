@@ -20,6 +20,7 @@ function validateCuratedEvents(
 
   const ids = new Set<string>();
   const slugs = new Set<string>();
+  const safeEvents: Event[] = [];
 
   for (const event of validatedEvents) {
     if (ids.has(event.id)) {
@@ -34,46 +35,50 @@ function validateCuratedEvents(
       );
     }
 
-    if (
-      !isTrustedTicketUrl(
-        event.ticketProvider,
-        event.ticketUrl
-      )
-    ) {
-      throw new Error(
-        `Untrusted ticket URL for event: ${event.slug}`
-      );
+    if (!isTrustedTicketUrl(event.ticketProvider, event.ticketUrl)) {
+      // Design-only fixtures can be stale. Never expose an untrusted booking
+      // link or crash production D1 pages because an unused fixture is invalid.
+      continue;
     }
 
     ids.add(event.id);
     slugs.add(event.slug);
+    safeEvents.push(event);
   }
 
-  return validatedEvents;
+  return safeEvents;
 }
 
-const events = validateCuratedEvents([
-  ...curatedEvents,
-  ...entertainmentEvents,
-  ...familyEvents,
-  ...diningEvents,
-]);
+// Validate legacy design fixtures on first use, not when the production
+// Worker imports this module while serving events from the D1 database.
+let cachedEvents: Event[] | undefined;
+function getCuratedEvents(): Event[] {
+  if (!cachedEvents) {
+    cachedEvents = validateCuratedEvents([
+      ...curatedEvents,
+      ...entertainmentEvents,
+      ...familyEvents,
+      ...diningEvents,
+    ]);
+  }
+  return cachedEvents;
+}
 
 export class CuratedEventRepository
   implements EventRepository
 {
   async getAll(): Promise<Event[]> {
-    return events;
+    return getCuratedEvents();
   }
 
   async getPublished(): Promise<Event[]> {
-    return events.filter(
+    return getCuratedEvents().filter(
       (event) => event.status === "published"
     );
   }
 
   async getFeatured(): Promise<Event[]> {
-    return events.filter(
+    return getCuratedEvents().filter(
       (event) =>
         event.status === "published" &&
         event.featured
@@ -84,7 +89,7 @@ export class CuratedEventRepository
     slug: string
   ): Promise<Event | null> {
     return (
-      events.find(
+      getCuratedEvents().find(
         (event) => event.slug === slug
       ) ?? null
     );
@@ -102,7 +107,7 @@ export class CuratedEventRepository
     const city =
       query.city?.trim().toLowerCase();
 
-    return events.filter((event) => {
+    return getCuratedEvents().filter((event) => {
       if (event.status !== "published") {
         return false;
       }
