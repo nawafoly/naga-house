@@ -45,7 +45,6 @@ export async function POST(request: NextRequest) {
     // Always respond identically, including for Google-only and unknown addresses.
     if (!user) return generic();
     const token = randomToken();
-    const now = new Date().toISOString();
     const expiry = new Date(Date.now() + 30 * 60_000).toISOString();
     await db.prepare(
       "INSERT INTO visitor_email_tokens (id, visitor_id, purpose, token_hash, expires_at) VALUES (?, ?, 'reset_password', ?, ?)"
