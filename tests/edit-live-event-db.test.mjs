@@ -52,7 +52,7 @@ function setup() {
   const valid = {
     slug: "published-event", titleAr: "تحديث عنوان المنشورة", titleEn: "Updated event",
     descriptionAr: "وصف جديد", imageUrl: "https://images.unsplash.com/photo-test",
-    category: "music", venue: "قاعة جديدة", startAt: null, scheduleLabel: "قريباً",
+    category: "music", venue: "قاعة جديدة", startAt: null, eventDate: "2099-01-12", scheduleLabel: "قريباً",
     amountFrom: 50, ticketProvider: "webook",
     ticketUrl: "https://webook.com/ar/sa/experiences/sample",
   };
@@ -60,7 +60,7 @@ function setup() {
     return sqlite.prepare("SELECT updated_at FROM events WHERE id = ?").get(ids[name]).updated_at;
   }
   function state(name) {
-    return sqlite.prepare("SELECT status, title_ar, slug, updated_at FROM events WHERE id = ?").get(ids[name]);
+    return sqlite.prepare("SELECT status, title_ar, slug, event_date, updated_at FROM events WHERE id = ?").get(ids[name]);
   }
   function audit(name) {
     return sqlite.prepare("SELECT action, before_json, after_json FROM admin_audit_logs WHERE entity_id = ?").all(ids[name]);
@@ -74,6 +74,7 @@ test("editing a published event retains its status and slug, with a single audit
     const before = version("published");
     assert.equal(await editLiveEvent(db, actor, ids.published, before, "published-event", valid), "updated");
     assert.equal(state("published").title_ar, valid.titleAr);
+    assert.equal(state("published").event_date, "2099-01-12");
     assert.equal(state("published").status, "published");
     assert.equal(state("published").slug, "published-event");
     assert.notEqual(state("published").updated_at, before);
