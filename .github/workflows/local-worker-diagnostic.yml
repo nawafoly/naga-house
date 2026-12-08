@@ -45,6 +45,9 @@ jobs:
       - name: Unit and regression tests
         run: node --test
 
+      - name: Generate Cloudflare binding types
+        run: npx --no-install cf workers types
+
       - name: TypeScript typecheck
         run: ./node_modules/.bin/tsc --noEmit
 
