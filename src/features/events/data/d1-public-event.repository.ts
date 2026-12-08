@@ -29,6 +29,7 @@ type EventRow = {
   latitude: number | null;
   longitude: number | null;
   start_at: string | null;
+  event_date: string | null;
   end_at: string | null;
   schedule_label: string | null;
   amount_from: number | null;
@@ -42,14 +43,14 @@ type EventRow = {
 const columns = `
   id, slug, title_ar, title_en, description_ar, description_en,
   image_url, cover_image_url, category, city, venue, latitude, longitude,
-  start_at, end_at, schedule_label, amount_from, ticket_provider,
+  start_at, event_date, end_at, schedule_label, amount_from, ticket_provider,
   ticket_url, status, featured, created_at, updated_at`;
 
 // This filter is mandatory on EVERY public read, including direct slug lookups.
 const publicWhere = "status IN ('published', 'sold_out') AND deleted_at IS NULL";
 // Direct links remain informative after cancellation or end, but drafts stay private.
 const publicDetailWhere = "status IN ('published', 'sold_out', 'cancelled', 'ended') AND deleted_at IS NULL";
-const orderBy = "ORDER BY (start_at IS NULL), start_at ASC, created_at DESC";
+const orderBy = "ORDER BY (start_at IS NULL AND event_date IS NULL), COALESCE(start_at, event_date) ASC, created_at DESC";
 
 function toEvent(row: EventRow): Event {
   return {
@@ -69,6 +70,7 @@ function toEvent(row: EventRow): Event {
       longitude: row.longitude ?? undefined,
     },
     startAt: row.start_at ?? undefined,
+    eventDate: row.event_date ?? undefined,
     endAt: row.end_at ?? undefined,
     scheduleLabel: row.schedule_label ?? undefined,
     price: {
