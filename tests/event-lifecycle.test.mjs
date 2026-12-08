@@ -185,3 +185,20 @@ test("status route requires same-origin session and server permission", () => {
   assert.match(view, /event\.status === "published"/);
   assert.match(view, /eventStatusNotice\[event\.status\]/);
 });
+
+test("an expired sold-out event cannot be reactivated even when ticket links are trusted", async () => {
+  const { sqlite, db, actor, ids, version, state, audit } = setup();
+  try {
+    sqlite.prepare("UPDATE events SET event_date = ? WHERE id = ?").run("2026-11-12", ids.sold_out);
+    assert.equal(await transitionEventStatus(
+      db, actor, ids.sold_out, version("sold_out"), "sold-out-event", "published", validators,
+    ), "invalid");
+    assert.equal(state("sold_out"), "sold_out");
+    assert.equal(audit(ids.sold_out).length, 0);
+    sqlite.prepare("UPDATE events SET event_date = ? WHERE id = ?").run("2099-01-12", ids.sold_out);
+    assert.equal(await transitionEventStatus(
+      db, actor, ids.sold_out, version("sold_out"), "sold-out-event", "published", validators,
+    ), "updated");
+    assert.equal(state("sold_out"), "published");
+  } finally { sqlite.close(); }
+});
