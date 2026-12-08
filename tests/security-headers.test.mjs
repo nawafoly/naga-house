@@ -15,9 +15,9 @@ test("all application routes get the browser security baseline", async () => {
   assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
   assert.equal(headers.get("strict-transport-security"), "max-age=31536000");
   const csp = headers.get("content-security-policy") ?? "";
-  assert.match(csp, /(?:^|;\\s*)frame-ancestors 'none'(?:;|$)/);
-  assert.match(csp, /(?:^|;\\s*)object-src 'none'(?:;|$)/);
-  assert.match(csp, /(?:^|;\\s*)base-uri 'self'(?:;|$)/);
-  assert.doesNotMatch(csp, /(?:^|;\\s*)(?:script-src|style-src)\\b/);
+  assert.match(csp, /(?:^|;\s*)frame-ancestors 'none'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)object-src 'none'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)base-uri 'self'(?:;|$)/);
+  assert.doesNotMatch(csp, /(?:^|;\s*)(?:script-src|style-src)\b/);
   assert.doesNotMatch(headers.get("strict-transport-security"), /includeSubDomains/i);
 });
