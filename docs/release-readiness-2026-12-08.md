@@ -179,3 +179,17 @@ The user supplied the Windows PowerShell output of `scripts/release-staging-safe
 CI evidence:
 - https://github.com/nawafoly/naga-house/actions/runs/48072917966
 - https://github.com/nawafoly/naga-house/actions/runs/48071856079
+
+### Visual smoke after successful Staging deploy (December 8, 2026, ~13:50 UTC)
+
+The operator provided four screenshots of the deployed staging URL:
+- `/admin/events` renders the admin event management page and its server-side data table; the operator explicitly confirmed successful admin access. Two draft/test records and one ended event are visible.
+- `/events` renders its header, event discovery hero, search and category controls.
+- `/account` renders the visitor-only profile screen with an email and logout control, showing an active visitor session (email intentionally not copied to this report).
+- `/login` renders Google and email/password fields.
+
+**Observed pass:** Admin page accessibility with an authenticated operator, visitor account page rendering, public event page rendering, and login UI rendering.
+
+**Not yet validated:** Interactive OAuth round-trip during these screenshots (existing session may have been reused), ordinary non-admin visitor being denied `/admin/events` in an isolated browser profile, mobile viewport and accessibility, live real event publication and external booking integrity. Admin/visitor cookies are checked independently server-side (`naga_admin_session` vs `naga_visitor_session`), but source inspection alone is not an end-to-end authorization test.
+
+**Do not publish:** Internal draft slugs `naga-publish-cycle-20261208` and `naga-draft-test-20261130` are test artifacts. No new Production deployment or Cloudflare database mutation was requested or performed in this visual review.
