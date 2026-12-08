@@ -47,9 +47,9 @@ function execute(args, label, extraEnv = {}) {
     const timer = setTimeout(() => {
       processHandle.kill();
       finish(new Error(label + " exceeded the local diagnostic time limit"));
-    }, 180000);
-    processHandle.stdout.on("data", log);
-    processHandle.stderr.on("data", log);
+    }, 120000);
+    processHandle.stdout.on("data", (chunk) => { log(chunk); process.stdout.write(chunk); });
+    processHandle.stderr.on("data", (chunk) => { log(chunk); process.stderr.write(chunk); });
     processHandle.on("error", (error) => finish(error));
     processHandle.on("close", (code) => {
       finish(code === 0 ? null : new Error(label + " failed (exit " + code + ")"));
@@ -102,7 +102,8 @@ function stopPreview() {
     });
     killer.on("error", () => {});
   } else {
-    preview.kill("SIGTERM");
+    // Kill the full npx/vite process group so inherited pipes cannot keep CI alive.
+    try { process.kill(-preview.pid, "SIGTERM"); } catch { preview.kill("SIGTERM"); }
   }
 }
 
@@ -134,11 +135,12 @@ async function main() {
     cwd: root,
     env: { ...process.env, NAGA_DIAG_PERSIST_TO: persistTo },
     shell: isWindows,
+    detached: !isWindows,
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  preview.stdout.on("data", log);
-  preview.stderr.on("data", log);
+  preview.stdout.on("data", (chunk) => { log(chunk); process.stdout.write(chunk); });
+  preview.stderr.on("data", (chunk) => { log(chunk); process.stderr.write(chunk); });
 
   await waitForLocalServer();
   let failures = 0;
