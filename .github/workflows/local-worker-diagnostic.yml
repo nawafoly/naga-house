@@ -1,0 +1,58 @@
+name: Staging candidate local Worker diagnostic
+
+on:
+  push:
+    branches:
+      - fix/email-verification-20261206
+    paths:
+      - .github/workflows/local-worker-diagnostic.yml
+      - cloudflare.config.ts
+      - vite.config.ts
+      - package.json
+      - package-lock.json
+      - migrations/**
+      - scripts/diagnose-local-worker.mjs
+      - src/**
+      - tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-worker-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-staging-check:
+    name: Unit tests and compiled Worker with local-only D1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out candidate (no Production credentials)
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Unit and regression tests
+        run: node --test
+
+      - name: TypeScript typecheck
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Compile and exercise Worker with isolated local D1
+        run: node scripts/diagnose-local-worker.mjs
+
+      - name: No Cloudflare deploy or remote database operations
+        run: echo "Local-only validation complete. This workflow never deploys."
