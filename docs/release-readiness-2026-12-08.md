@@ -67,3 +67,42 @@ There is no new database migration for this ticket URL patch.
   https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
 - Cloudflare D1 migration guidance:
   https://developers.cloudflare.com/d1/reference/migrations/
+
+## Staging HTTP 500 incident (2026-12-08)
+
+- Release candidate commit: `1ae3e54971e29af316376acb7af380c7ea1d22db`.
+- Worker version: `7b1d90a6-146b-4420-9602-9e3ed41bbb40`, deployed
+  at approximately 12:59 UTC.
+- After successful build and deployment, the post-deploy anonymous smoke test
+  reported HTTP 500 for `/`, `/events`, `/categories` and two event details;
+  `/login`, `/admin/login`, and unauthenticated redirects still passed.
+- Attempted Wrangler rollback to previously verified Worker version
+  `ab7d1000-c3cc-41ba-90a8-4dfad5260fd6` failed due to
+  `No access to the specified resource` on Cloudflare deployments API.
+- Restored service by checking out tested commit `1a41989` in detached
+  HEAD, building with `vite build --mode staging`, and deploying to the
+  `naga-house-staging` Worker with `cf deploy --mode staging --prebuilt`.
+  The action was unintentionally repeated once, creating a second equivalent
+  version. Latest known-good active Worker version:
+  `522fac91-2f48-472b-973f-1b6505ad736a`.
+- After restoration all nine anonymous smoke checks passed; public pages are
+  HTTP 200, protected drafts HTTP 404, and staging robots remain noindex.
+- Returned local Git branch to `fix/email-verification-20261206` for work.
+- No database rollback, schema migration, secret rotation or Production
+  deployment was performed as part of the recovery.
+
+**Root cause not established.** Node tests, lint, TypeScript and Vite build
+all passed before the failing release. The failed version's issue occurrence
+or Worker exception stack should be inspected before attempting to deploy
+`1ae3e54` again. Review the Cloudflare dashboard under **Workers & Pages →
+naga-house-staging → Observability / Issues**, focusing on UTC
+12:59–13:05 on 2026-12-08 and the failed version ID. Do not enable a
+billable logging feature merely for this investigation without checking
+plan limits and explicit approval. Cloudflare Issues detects failures
+without Workers Logs when the feature is available.
+
+A successful deploy command is **not** a successful release; always perform
+`node scripts/smoke-staging.mjs` immediately after deployment, and hold
+further rollouts on failure.
+
+Cloudflare guidance: https://developers.cloudflare.com/workers/observability/issues/investigate/
