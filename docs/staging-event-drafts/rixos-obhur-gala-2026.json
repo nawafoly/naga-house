@@ -1,0 +1,21 @@
+{
+  "kind": "naga-house-staging-event-draft-proposal",
+  "status": "draft",
+  "verifiedAt": "2026-12-08",
+  "titleAr": "حفل عشاء رأس السنة في ريكسوس أبحر جدة",
+  "titleEn": "New Year Gala Dinner at Rixos Obhur",
+  "slug": "new-year-gala-dinner-rixos-obhur-jeddah-2026",
+  "descriptionAr": "استقبلوا عام 2027 بأمسية عشاء احتفالية في منتجع ريكسوس أبحر جدة، تتضمن موسيقى حية وعروضًا فنية واستعراضية، يليها احتفال مع منسق موسيقي حتى الساعة الثالثة صباحًا. تبدأ الفعالية الساعة 7 مساءً، وتُفتح الأبواب الساعة 6 مساءً. تبدأ تذاكر الأطفال بعمر 6–12 سنة من 299 ريال، وتذاكر البالغين من 599 ريال. الأسعار والتوافر والشروط قابلة للتغيير، ويُرجى التأكد منها عند الحجز من Platinumlist. الصورة المستخدمة توضيحية وليست صورة رسمية للفعالية.",
+  "category": "dining",
+  "venue": "ACT Stage 1، منتجع وفلل ريكسوس أبحر جدة، أبحر الشمالية",
+  "eventDate": "2026-12-31",
+  "startAt": "2026-12-31T19:00",
+  "scheduleLabel": "الخميس 31 ديسمبر 2026، 7 مساءً (فتح الأبواب 6 مساءً)",
+  "amountFrom": 299,
+  "ticketProvider": "platinumlist",
+  "ticketUrl": "https://jeddah.platinumlist.net/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
+  "imageUrl": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+  "imageNotice": "Generic illustrative hospitality photo already used in NAGA HOUSE curated data; not an official image of this specific event. Replace only with a properly licensed official event visual.",
+  "sourceUrl": "https://jeddah.platinumlist.net/ar/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
+  "sourceNotes": "Platinumlist lists gala Thursday 31 Dec 2026, doors 18:00, start 19:00; child 6-12 tickets from SAR 299 and adult tickets from SAR 599. Manual ticket availability and source-image license review required before publishing. This JSON is a proposal only and DOES NOT create any remote D1 event."
+}
