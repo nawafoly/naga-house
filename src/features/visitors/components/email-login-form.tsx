@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 export function EmailLoginForm() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -25,7 +26,8 @@ export function EmailLoginForm() {
         setError(response.status === 503 ? "خدمة الدخول غير متاحة حاليًا." : "تعذّر الدخول. تحقق من البيانات وتأكيد البريد أو حاول لاحقًا.");
         return;
       }
-      window.location.assign("/account");
+      router.replace("/account");
+      router.refresh();
     } catch {
       setError("تعذّر الاتصال بالخادم. حاول مرة أخرى.");
     } finally {
