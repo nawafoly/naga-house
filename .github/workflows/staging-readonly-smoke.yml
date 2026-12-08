@@ -1,0 +1,26 @@
+name: Live staging read-only smoke
+
+on:
+  push:
+    branches:
+      - fix/email-verification-20261206
+    paths:
+      - .github/workflows/staging-readonly-smoke.yml
+      - scripts/smoke-staging.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-staging-smoke:
+    name: Verify restored staging anonymously
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+      - name: Check public pages and unauthorized redirects
+        run: node scripts/smoke-staging.mjs
