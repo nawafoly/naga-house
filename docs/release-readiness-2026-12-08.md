@@ -161,3 +161,21 @@ canary/rollout strategy, both pass.
 workerd but cannot reproduce every remote D1 or Cloudflare edge condition.
 A successful local preview alone does not justify redeploying the
 previously failing staging release.
+
+### Successful staging recovery and candidate rollout (December 8, 2026, 13:44 UTC)
+
+The user supplied the Windows PowerShell output of `scripts/release-staging-safe.ps1` executed from `C:\Users\M\Downloads\naga-house`.
+
+- Latest candidate passed isolated local D1 migrations and 10 local HTTP route checks (`LOCAL_WORKER_PREVIEW_PASSED`), including a published event, ended event, draft privacy, homepage/catalog, logins, and unauthorized redirects.
+- The pre-deploy live staging smoke check passed.
+- `cf deploy --mode staging --prebuilt` succeeded. Worker: `naga-house-staging`; URL: `https://naga-house-staging.housenaga95.workers.dev`; new version: `d3adb610-dffe-4397-abf7-8740bae2f191`.
+- All nine post-deploy smoke checks passed, including `/`, `/events`, `/categories`, login pages, redirects and protected drafts. Terminal markers `STAGING_SMOKE_PASSED` and `STAGING_RELEASE_PASSED` were present.
+- The original 500 regression was reproduced in local workerd and traced to eager validation of a *legacy curated fixture* with an untrusted direct ticket URL (`taste-of-shangrila-jeddah-2026`). Candidate commit `aba4548` changed curated fixtures to be validated lazily and excludes unsafe ticket URLs while preserving D1-backed public event reads. Local compiled Worker tests passed after the fix.
+- An earlier attempt hit Cloudflare HTTP 401 after uploading assets; the script successfully restored the previous stable source before retrying. The **later** deployment and smoke both succeeded. Do not cite the earlier 401 as an outstanding blocker for this successful staging deployment.
+- No real remote D1 migrations, Production deployments, secret changes, or billable features were performed by the rollout script.
+
+**Release status:** `Staging deployed and anonymous smoke verified`. This is not Production approval. The remaining sign-off gates are interactive Google visitor/admin OAuth and role separation, actual verified active event listings and external booking links, responsive/accessibility QA, backup restore drill, privacy/terms review, and explicit Production environment/rollback verification. Public email signup remains intentionally disabled pending sender/domain verification and security review.
+
+CI evidence:
+- https://github.com/nawafoly/naga-house/actions/runs/48072917966
+- https://github.com/nawafoly/naga-house/actions/runs/48071856079
