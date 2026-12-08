@@ -102,7 +102,8 @@ export function DraftEventForm({ eventId, version, initialValues, liveStatus }: 
           </label>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className={labelClass}>التصنيف *
-              <select className={inputClass} name="category" defaultValue={initialValues?.category ?? "music"} required>
+              <select className={inputClass} name="category" defaultValue={initialValues?.category ?? ""} required>
+                <option value="" disabled>اختر تصنيف الفعالية</option>
                 {eventCategoryKeys.map((category) => (
                   <option key={category} value={category}>{eventCategoryLabels[category]}</option>
                 ))}
