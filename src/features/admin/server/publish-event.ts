@@ -25,6 +25,7 @@ type PublishableRow = {
   ticket_provider: string;
   ticket_url: string;
   start_at: string | null;
+  end_at: string | null;
   event_date: string | null;
   schedule_label: string | null;
 };
@@ -52,7 +53,7 @@ export async function publishDraftEvent(
   }
 
   const row = await db.prepare(`SELECT id, slug, status, title_ar, city, venue,
-    category, image_url, ticket_provider, ticket_url, start_at, event_date, schedule_label
+    category, image_url, ticket_provider, ticket_url, start_at, end_at, event_date, schedule_label
     FROM events WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
     .bind(eventId).first<PublishableRow>();
 
@@ -65,7 +66,7 @@ export async function publishDraftEvent(
     row.city.toLowerCase() !== "jeddah" || !row.category.trim() ||
     (!row.start_at && !row.event_date && !row.schedule_label?.trim()) ||
     (!row.start_at && !row.event_date && scheduleHasExplicitDate(row.schedule_label ?? "")) ||
-    hasEventTimeElapsed({ startAt: row.start_at ?? undefined, eventDate: row.event_date ?? undefined }) ||
+    hasEventTimeElapsed({ startAt: row.start_at ?? undefined, endAt: row.end_at ?? undefined, eventDate: row.event_date ?? undefined }) ||
     !validators.image(row.image_url) ||
     !validators.ticket(row.ticket_provider, row.ticket_url)
   ) return "invalid";
