@@ -56,6 +56,16 @@ try {
     }
     $env:CLOUDFLARE_ACCOUNT_ID = $accountId
 
+    if ($env:CLOUDFLARE_API_TOKEN) {
+        Write-Warning "CLOUDFLARE_API_TOKEN is set and overrides an interactive Cloudflare login. Check token permissions if deployment returns 401."
+    }
+    # Check authentication before expensive local builds or any asset upload.
+    try {
+        Invoke-Native "npx" @("--no-install", "cf", "auth", "whoami")
+    } catch {
+        throw "Cloudflare authentication preflight failed. Run: npx --no-install cf auth login, then retry. Do not share any token."
+    }
+
     $nodeMajor = [int](& node -p "process.versions.node.split('.')[0]")
     if ($LASTEXITCODE -ne 0 -or $nodeMajor -lt 24) {
         throw "Node.js 24 or newer is required."
@@ -87,6 +97,7 @@ try {
         Write-Host "STAGING_RELEASE_PASSED" -ForegroundColor Green
     } catch {
         Write-Warning ("Staging deploy or smoke failed: " + $_.Exception.Message)
+        Write-Warning "A Cloudflare API 401/10000 points to credentials or API authorization. Check 'cf auth whoami' and refresh with 'cf auth login' before trying again."
         if ($deployStarted) {
             Write-Warning "Attempting to restore the previously tested staging source..."
             $rollbackPath = Join-Path $env:TEMP ("naga-stage-restore-" + [Guid]::NewGuid().ToString("N"))
