@@ -193,3 +193,12 @@ The operator provided four screenshots of the deployed staging URL:
 **Not yet validated:** Interactive OAuth round-trip during these screenshots (existing session may have been reused), ordinary non-admin visitor being denied `/admin/events` in an isolated browser profile, mobile viewport and accessibility, live real event publication and external booking integrity. Admin/visitor cookies are checked independently server-side (`naga_admin_session` vs `naga_visitor_session`), but source inspection alone is not an end-to-end authorization test.
 
 **Do not publish:** Internal draft slugs `naga-publish-cycle-20261208` and `naga-draft-test-20261130` are test artifacts. No new Production deployment or Cloudflare database mutation was requested or performed in this visual review.
+
+### Operator acceptance checkpoints (December 8, 2026, ~13:55 UTC)
+
+The operator confirmed after opening the successful staging deployment:
+- Google-backed admin event dashboard accessible as an administrator, with event records visible.
+- A normal visitor account was refused access to the administration area from an isolated browser session. **Role-separation manual check passed** as reported by the operator; no privileged visitor access was observed.
+- The deployed staging site was reviewed on a mobile phone; the operator reported that layout and interactions were orderly and working. **Manual mobile visual smoke passed**, limited to the device and paths actually inspected.
+
+Remaining external launch requirements have **not** been passed by these operator confirmations: verified future real event and official ticket link, privacy/terms and contact copy, fresh OAuth login/logout and session expiry/recovery regression, independent isolated D1 restore drill, and Production configuration/rollback confirmation. Preserve existing Staging DB and never publish internal test drafts.
