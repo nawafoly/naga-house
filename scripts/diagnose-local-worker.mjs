@@ -74,7 +74,11 @@ async function request(path) {
     cache: "no-store",
     signal: AbortSignal.timeout(6000),
   });
-  await response.arrayBuffer();
+  const body = await response.text();
+  if (response.status >= 500) {
+    // Synthetic local environment only: no user data or real auth credentials.
+    console.error("LOCAL_HTTP_5XX " + path + ": " + body.slice(0, 750));
+  }
   return response.status;
 }
 
@@ -130,10 +134,20 @@ async function main() {
   console.log("RUN LOCAL_COMPILED_WORKER_PREVIEW");
   preview = spawn("npx", [
     "--no-install", "vite", "preview", "--host", "127.0.0.1",
-    "--port", String(port), "--strictPort",
+    "--port", String(port), "--strictPort", "--mode", "staging",
   ], {
     cwd: root,
-    env: { ...process.env, NAGA_DIAG_PERSIST_TO: persistTo },
+    env: {
+      ...process.env,
+      NAGA_DIAG_PERSIST_TO: persistTo,
+      // These are inert local-only placeholders, NEVER real service credentials.
+      AUTH_GOOGLE_ID: "naga-diagnostic-google-id",
+      AUTH_GOOGLE_SECRET: "naga-diagnostic-google-secret",
+      AUTH_SECRET: "local-diagnostic-only-not-a-real-auth-secret-do-not-deploy-2026",
+      ADMIN_BOOTSTRAP_EMAIL: "naga-admin@example.test",
+      RESEND_API_KEY: "re_diagnostic_not_real",
+      AUTH_EMAIL_FROM: "NAGA DIAGNOSTIC <noreply@example.test>",
+    },
     shell: isWindows,
     detached: !isWindows,
     windowsHide: true,
