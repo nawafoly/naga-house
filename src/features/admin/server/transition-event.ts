@@ -26,6 +26,7 @@ type EventRow = {
   status: string;
   updated_at: string;
   start_at: string | null;
+  end_at: string | null;
   event_date: string | null;
   schedule_label: string | null;
   image_url: string;
@@ -50,7 +51,7 @@ export async function transitionEventStatus(
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(confirmationSlug) ||
       confirmationSlug.length > 120) return "invalid";
 
-  const row = await db.prepare(`SELECT slug, status, updated_at, start_at, event_date, schedule_label,
+  const row = await db.prepare(`SELECT slug, status, updated_at, start_at, end_at, event_date, schedule_label,
     image_url, ticket_provider, ticket_url FROM events
     WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
     .bind(eventId).first<EventRow>();
@@ -65,7 +66,7 @@ export async function transitionEventStatus(
   if (targetStatus === "published" &&
       (!validators.image(row.image_url) || !validators.ticket(row.ticket_provider, row.ticket_url) ||
        (!row.start_at && !row.event_date && scheduleHasExplicitDate(row.schedule_label ?? "")) ||
-       hasEventTimeElapsed({ startAt: row.start_at ?? undefined, eventDate: row.event_date ?? undefined }))) {
+       hasEventTimeElapsed({ startAt: row.start_at ?? undefined, endAt: row.end_at ?? undefined, eventDate: row.event_date ?? undefined }))) {
     return "invalid";
   }
 
