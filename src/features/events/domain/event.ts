@@ -43,6 +43,7 @@ export interface Event {
   location: EventLocation;
 
   startAt?: string;
+  eventDate?: string;
   endAt?: string;
   scheduleLabel?: string;
 
