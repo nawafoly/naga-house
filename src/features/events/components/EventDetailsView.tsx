@@ -34,6 +34,10 @@ export function EventDetailsView({
   preview?: boolean;
 }) {
   const technicalTest = isTechnicalTestEvent(event.slug);
+  const cityLabel = event.location.city.trim().toLowerCase() === "jeddah"
+    ? "جدة"
+    : event.location.city;
+  const illustrativeImage = (event.coverImageUrl ?? event.imageUrl).startsWith("https://images.unsplash.com/");
   const hasPrice =
     event.price.amountFrom !== undefined;
 
@@ -93,6 +97,11 @@ export function EventDetailsView({
               <span className="rounded-full border border-brand-cream/30 bg-brand-green/90 px-5 py-2.5 text-sm font-bold text-brand-cream backdrop-blur-md">
                 {getEventCategoryLabel(event.category)}
               </span>
+              {illustrativeImage && (
+                <span className="rounded-full border border-brand-cream/30 bg-brand-ink/75 px-4 py-2 text-xs font-bold text-brand-cream">
+                  صورة توضيحية
+                </span>
+              )}
 
               {event.featured && (
                 <span className="rounded-full bg-brand-orange px-5 py-2.5 text-sm font-extrabold text-brand-ink">
@@ -114,7 +123,7 @@ export function EventDetailsView({
               </h1>
 
               <p className="mt-5 text-base font-bold text-brand-cream/90 sm:text-lg">
-                {event.location.city} · {event.location.venue}
+                {cityLabel} · {event.location.venue}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 text-base font-semibold text-brand-cream sm:text-lg">
@@ -166,7 +175,7 @@ export function EventDetailsView({
                 {event.location.venue}
               </p>
               <p className="mt-2 text-base font-semibold text-brand-ink/75">
-                {event.location.city}
+                {cityLabel}
               </p>
             </section>
           </div>
