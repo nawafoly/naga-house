@@ -9,9 +9,12 @@ const migration = readFileSync(
   "utf8"
 );
 
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
+
 function repository() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(migration);
+  sqlite.exec(eventDateMigration);
 
   const insert = sqlite.prepare(`INSERT INTO events
     (id, slug, title_ar, image_url, category, city, venue,
