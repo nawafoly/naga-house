@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { eventStatusLabels, eventStatusNotice, getEventCategoryLabel, isTrustedTicketUrl, type Event } from "@/features/events/domain";
 import { hasEventTimeElapsed } from "@/features/events/domain/event-availability";
+import { isTechnicalTestEvent } from "@/features/events/domain/technical-test-event";
 
 function formatEventDate(value: string) {
   return new Intl.DateTimeFormat(
@@ -31,15 +32,16 @@ export function EventDetailsView({
   event: Event;
   preview?: boolean;
 }) {
+  const technicalTest = isTechnicalTestEvent(event.slug);
   const hasPrice =
     event.price.amountFrom !== undefined;
 
-  const price = hasPrice
+  const price = technicalTest ? "لا توجد تذاكر" : hasPrice
     ? `${event.price.amountFrom} ر.س`
     : "يحدد لاحقًا";
 
   const hasElapsed = hasEventTimeElapsed(event);
-  const canBook = event.status === "published" && !hasElapsed && isTrustedTicketUrl(
+  const canBook = !technicalTest && event.status === "published" && !hasElapsed && isTrustedTicketUrl(
     event.ticketProvider,
     event.ticketUrl
   );
@@ -57,6 +59,7 @@ export function EventDetailsView({
 
   return (
     <main className="min-h-screen bg-brand-cream text-brand-ink">
+      {technicalTest && <div role="status" className="bg-[#613c32] px-5 py-4 text-center text-base font-extrabold text-brand-cream">اختبار تقني فقط — ليست فعالية حقيقية ولا توجد تذاكر أو حجوزات</div>}
       <section className="relative isolate overflow-hidden bg-brand-green pb-10 pt-7 text-brand-cream sm:pb-14 lg:pb-16">
         <div
           aria-hidden="true"
@@ -224,11 +227,11 @@ export function EventDetailsView({
                     disabled
                     className="mt-2 flex h-16 w-full cursor-not-allowed items-center justify-center gap-3 rounded-full bg-brand-green/15 px-6 text-lg font-bold text-brand-green/60"
                   >
-                    احجز الآن
-                    <span aria-hidden="true">↗</span>
+                    {technicalTest ? "لا توجد تذاكر — اختبار تقني" : "احجز الآن"}
+                    {!technicalTest && <span aria-hidden="true">↗</span>}
                   </button>
                   <p className="text-center text-sm leading-6 text-brand-copper">
-                    {preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : hasElapsed ? "انتهى موعد هذه الفعالية. الحجز مغلق." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
+                    {technicalTest ? "اختبار تقني داخلي على Staging. لا توجد تذاكر فعلية ولا يتم توجيه الزائر إلى رابط الحجز التجريبي." : preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : hasElapsed ? "انتهى موعد هذه الفعالية. الحجز مغلق." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
                   </p>
                 </>
               )}
