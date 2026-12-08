@@ -106,3 +106,26 @@ A successful deploy command is **not** a successful release; always perform
 further rollouts on failure.
 
 Cloudflare guidance: https://developers.cloudflare.com/workers/observability/issues/investigate/
+
+### CLI access and source-diff follow-up (13:11 UTC)
+
+- `cf o11y issues list` returned Cloudflare API `[10000] Authentication error`,
+  HTTP 403 from `/accounts/.../workers/observability/issues`.
+  Historical issue data is **not currently accessible** with the active
+  credentials. Never print or commit credentials to troubleshoot this.
+- Compared `1a41989...1ae3e54` on GitHub: application source edits were
+  confined to `ticket-provider.ts`, email-password recovery cleanup, and
+  an email-login client navigation change. Other changes are docs/tests and
+  the read-only smoke script. No D1 migration or public event query code
+  changed in this commit range.
+- The failure pattern is correlated with routes performing public event D1
+  reads, but the exact exception and cause remain **unconfirmed**.
+  Do not blame a particular file or modify production based on this alone.
+- `wrangler tail` can stream **future** runtime exceptions with appropriate
+  Workers Tail permissions; it does not reconstruct logs from the already
+  recovered failing deployment. Cloudflare's Issues endpoint requires
+  authorization and cannot be bypassed by changing shell commands.
+- Last known-good staging stays active. No redeployment required to record
+  this incident update.
+
+Reference: https://developers.cloudflare.com/workers/authorization/workers/
