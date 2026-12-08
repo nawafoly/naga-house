@@ -14,9 +14,10 @@
   "amountFrom": 299,
   "ticketProvider": "platinumlist",
   "ticketUrl": "https://jeddah.platinumlist.net/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
-  "imageUrl": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
-  "imageNotice": "Generic illustrative hospitality photo already used in NAGA HOUSE curated data; not an official image of this specific event. Replace only with a properly licensed official event visual.",
+  "imageUrl": "https://images.unsplash.com/photo-1750943082258-19073a2fe5b8?auto=format&fit=crop&w=1600&q=80",
+  "imageNotice": "Illustrative licensed free Unsplash photo of a waiter serving a gourmet dish; no visible alcohol; not an official photo of Rixos Obhur or the event. Credit Tommaso Ubezio / Unsplash; avoid presenting it as genuine event imagery.",
   "sourceUrl": "https://jeddah.platinumlist.net/ar/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
   "sourceNotes": "Platinumlist lists gala Thursday 31 Dec 2026, doors 18:00, start 19:00; child 6-12 tickets from SAR 299 and adult tickets from SAR 599. Manual ticket availability and source-image license review required before publishing. This JSON is a proposal only and DOES NOT create any remote D1 event.",
-  "reviewNotes": "قبل النشر: أصلح التصنيف المحفوظ في D1 من موسيقى إلى مطاعم وتجارب (dining)، واستبدل نص الوصف المختصر بالوصف الكامل أعلاه. اترك السعر 299 لأنه الحد الأدنى الحقيقي لتذكرة الأطفال، مع توضيح 599 للبالغين صراحةً. يفضّل استبدال صورة الطعام العامة بصورة مناسبة مرخصة واضحة أنها توضيحية. لا تنشر قبل مراجعة رابط الحجز."
+  "reviewNotes": "Manual staging visual QA 2026-12-08: dining category fixed in D1; description clearly distinguishes children SAR 299 and adult SAR 599; event time rendered correctly in public preview; booking button disabled until publish. Previous generic photo contained wine-style stemware; use proposed replacement image above (licensed Unsplash, visibly plated dish) or authorized event organizer art before publish. City Arabic localization is in repository, pending deployment. No Production or D1 changes performed by this edit.",
+  "imageSourceUrl": "https://unsplash.com/photos/a-waiter-presents-a-dish-of-prepared-food-q6WAZcQk2nk"
 }
