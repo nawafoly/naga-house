@@ -21,6 +21,7 @@ type LiveRow = {
   category: string;
   venue: string;
   start_at: string | null;
+  event_date: string | null;
   schedule_label: string | null;
   amount_from: number | null;
   ticket_provider: string;
@@ -49,7 +50,7 @@ export default async function EditLiveEvent({
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) notFound();
 
   const row = await getAdminDb().prepare(`SELECT id, slug, status, updated_at, title_ar, title_en,
-    description_ar, image_url, category, venue, start_at, schedule_label, amount_from,
+    description_ar, image_url, category, venue, start_at, event_date, schedule_label, amount_from,
     ticket_provider, ticket_url
     FROM events WHERE id = ? AND status IN ('published', 'sold_out') AND deleted_at IS NULL LIMIT 1`)
     .bind(id).first<LiveRow>();
@@ -81,6 +82,7 @@ export default async function EditLiveEvent({
             category: row.category,
             venue: row.venue,
             startAt: saudiDateTimeInput(row.start_at),
+            eventDate: row.event_date ?? "",
             scheduleLabel: row.schedule_label ?? "",
             amountFrom: row.amount_from === null ? "" : String(row.amount_from),
             ticketProvider: row.ticket_provider,
