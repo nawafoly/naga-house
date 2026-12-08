@@ -63,6 +63,7 @@ test("all public reads filter drafts and soft-deleted events", async () => {
 test("public search filters city, category, and title without leaking drafts", async () => {
   const { sqlite, repo } = repository();
   try {
+    sqlite.prepare("UPDATE events SET event_date = ? WHERE slug = ?").run("2099-01-12", "published-jed");
     assert.deepEqual((await repo.searchPublished({ city: "Jeddah", category: "music" })).map(({ slug }) => slug).sort(), ["published-jed", "soldout-jed"]);
     assert.deepEqual((await repo.searchPublished({ search: "حفلة" })).map(({ slug }) => slug).sort(), ["published-jed", "published-ruh"]);
     assert.deepEqual(await repo.searchPublished({ search: "سرية" }), []);
@@ -73,6 +74,7 @@ test("public search filters city, category, and title without leaking drafts", a
     assert.equal(found?.location.city, "jeddah");
     assert.equal(found?.price.currency, "SAR");
     assert.equal(found?.startAt, undefined);
+    assert.equal(found?.eventDate, "2099-01-12");
     assert.equal(found?.scheduleLabel, "قريباً");
   } finally { sqlite.close(); }
 });
