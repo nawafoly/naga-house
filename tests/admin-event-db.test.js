@@ -12,11 +12,13 @@ const eventRoutePath =
 
 const migration = readFileSync(migrationPath, "utf8");
 const eventRoute = readFileSync(eventRoutePath, "utf8");
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   db.exec(migration);
+  db.exec(eventDateMigration);
   return db;
 }
 
@@ -76,6 +78,7 @@ test("draft INSERT matches SQL parameters and saves event data", () => {
       "music",
       "موقع تجريبي في جدة",
       null,
+      null,
       "يحدد لاحقًا",
       null,
       "webook",
@@ -87,12 +90,13 @@ test("draft INSERT matches SQL parameters and saves event data", () => {
     db.prepare(insert).run(...values);
 
     const saved = db
-      .prepare("SELECT slug, category, city, status, featured FROM events WHERE id = ?")
+      .prepare("SELECT slug, category, city, event_date, status, featured FROM events WHERE id = ?")
       .get("event-1");
     assert.deepEqual({ ...saved }, {
       slug: "sample-event",
       category: "music",
       city: "jeddah",
+      event_date: null,
       status: "draft",
       featured: 0,
     });
