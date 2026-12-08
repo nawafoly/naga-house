@@ -7,6 +7,7 @@ import { transitionEventStatus } from "../src/features/admin/server/transition-e
 import { allowedNextEventStatuses } from "../src/features/admin/domain/event-lifecycle.ts";
 
 const migration = readFileSync(new URL("../migrations/0001_admin_foundation.sql", import.meta.url), "utf8");
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
 const validators = {
   image: (value) => value.startsWith("https://images.unsplash.com/"),
   ticket: (provider, value) => provider === "webook" && value.startsWith("https://webook.com/"),
@@ -16,6 +17,7 @@ function setup() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   sqlite.exec(migration);
+  sqlite.exec(eventDateMigration);
   const actor = crypto.randomUUID();
   sqlite.prepare("INSERT INTO admin_users (id, google_sub, email, role) VALUES (?, ?, ?, 'owner')")
     .run(actor, "google-sub", "owner@example.test");
