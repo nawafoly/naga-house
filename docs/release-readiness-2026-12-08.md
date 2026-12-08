@@ -129,3 +129,35 @@ Cloudflare guidance: https://developers.cloudflare.com/workers/observability/iss
   this incident update.
 
 Reference: https://developers.cloudflare.com/workers/authorization/workers/
+
+### Offline reproduction without Cloudflare observability permissions
+
+A local compiled-worker diagnostic was added in
+`scripts/diagnose-local-worker.mjs`. It is designed to run on the user's
+computer using the project's already-installed Cloudflare CLI and Vite:
+
+```powershell
+git pull --ff-only
+node scripts/diagnose-local-worker.mjs
+```
+
+The diagnostic creates its own LOCAL D1 persistence directory underneath
+the gitignored `.cloudflare/local-diagnostics/`, applies migrations
+0001–0004 **locally only**, seeds three synthetic fixtures, builds with
+`vite build --mode staging`, and tests the compiled Worker with
+`vite preview --host 127.0.0.1`. It does **not** use `cf deploy`,
+`wrangler --remote`, remote logging APIs, or real event/user data. A
+special `NAGA_DIAG_PERSIST_TO` option in Vite config isolates local
+preview storage and is inert in ordinary builds.
+
+The preview must pass homepage, catalog, categories, published and ended
+event detail, draft 404, login, and admin-redirect checks. Failures stop
+the diagnostic and retain its local log for investigation. The previous
+real Cloudflare staging deployment must remain pinned to the restored
+known-good version until this diagnostic, and a subsequent isolated
+canary/rollout strategy, both pass.
+
+**Scope limit:** local `vite preview` tests a compiled Worker in
+workerd but cannot reproduce every remote D1 or Cloudflare edge condition.
+A successful local preview alone does not justify redeploying the
+previously failing staging release.
