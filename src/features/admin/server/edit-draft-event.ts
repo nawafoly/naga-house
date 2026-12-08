@@ -24,6 +24,7 @@ type DraftRow = {
   category: string;
   venue: string;
   start_at: string | null;
+  event_date: string | null;
   schedule_label: string | null;
   amount_from: number | null;
   ticket_provider: string;
@@ -55,7 +56,7 @@ export async function editDraftEvent(
   if (!expectedUpdatedAt || expectedUpdatedAt.length > 40) return "invalid";
 
   const row = await db.prepare(`SELECT id, slug, status, updated_at, title_ar, title_en,
-    description_ar, image_url, category, venue, start_at, schedule_label,
+    description_ar, image_url, category, venue, start_at, event_date, schedule_label,
     amount_from, ticket_provider, ticket_url
     FROM events WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
     .bind(eventId).first<DraftRow>();
@@ -78,13 +79,13 @@ export async function editDraftEvent(
       .bind(crypto.randomUUID(), actorId, before, after, eventId, expectedUpdatedAt),
     db.prepare(`UPDATE events SET
       title_ar = ?, title_en = ?, description_ar = ?, image_url = ?,
-      category = ?, venue = ?, start_at = ?, schedule_label = ?,
+      category = ?, venue = ?, start_at = ?, event_date = ?, schedule_label = ?,
       amount_from = ?, ticket_provider = ?, ticket_url = ?, updated_at = ?
       WHERE id = ? AND slug = ? AND status = 'draft'
         AND deleted_at IS NULL AND updated_at = ?`)
       .bind(
         input.titleAr, input.titleEn, input.descriptionAr, input.imageUrl,
-        input.category, input.venue, input.startAt, input.scheduleLabel,
+        input.category, input.venue, input.startAt, input.eventDate ?? null, input.scheduleLabel,
         input.amountFrom, input.ticketProvider, input.ticketUrl, now,
         eventId, input.slug, expectedUpdatedAt
       ),
