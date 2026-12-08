@@ -97,13 +97,49 @@ export function isTrustedTicketUrl(
   try {
     const parsedUrl = new URL(url);
 
-    return trustedDomains.some(
+    if (!trustedDomains.some(
       (trustedDomain) =>
-        matchesTrustedDomain(
-          parsedUrl.hostname,
-          trustedDomain
-        )
+        matchesTrustedDomain(parsedUrl.hostname, trustedDomain)
+    )) return false;
+
+    // A provider homepage, account route or catalog is not an event ticket page.
+    // Known providers publish event-specific paths; require those when known.
+    const segments = parsedUrl.pathname.split("/").filter(Boolean);
+    const withoutLocale = segments.filter((part) =>
+      !["ar", "en", "ar-sa", "en-sa", "ar-us", "en-us"].includes(part.toLowerCase())
     );
+    if (!withoutLocale.length) return false;
+    const first = withoutLocale[0].toLowerCase();
+    if ([
+      "login", "signin", "sign-in", "signup", "sign-up", "register",
+      "account", "profile", "reset-password", "forgot-password",
+      "explore", "search", "calendar", "terms", "privacy", "about",
+      "help", "faq", "contact", "pages", "collections", "category",
+      "categories", "event", "events",
+    ].includes(first) && withoutLocale.length < 2) return false;
+
+    if (provider === "platinumlist") {
+      const eventIndex = withoutLocale.findIndex((part) => part.toLowerCase() === "event-tickets");
+      return eventIndex >= 0 && withoutLocale[eventIndex + 1]?.length > 0;
+    }
+    if (provider === "nofomo") {
+      return first === "events" && withoutLocale.length >= 2;
+    }
+    if (provider === "webook") {
+      // The provider uses /events/:slug and /experiences/:slug, with
+      // optional locale/country prefixes.
+      const kindIndex = withoutLocale.findIndex((part) =>
+        ["events", "experiences"].includes(part.toLowerCase())
+      );
+      return kindIndex >= 0 && Boolean(withoutLocale[kindIndex + 1]);
+    }
+    // TicketMX uses several locale-specific URL layouts.
+    // Reject common non-ticket pages above without guessing its full route schema.
+    return ![
+      "login", "signin", "signup", "register", "account", "profile",
+      "reset-password", "explore", "search", "terms", "privacy",
+      "about", "help", "faq", "contact", "category", "categories",
+    ].includes(first);
   } catch {
     return false;
   }
