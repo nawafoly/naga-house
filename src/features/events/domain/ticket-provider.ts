@@ -120,7 +120,7 @@ export function isTrustedTicketUrl(
 
     if (provider === "platinumlist") {
       const eventIndex = withoutLocale.findIndex((part) => part.toLowerCase() === "event-tickets");
-      return eventIndex >= 0 && withoutLocale[eventIndex + 1]?.length > 0;
+      return eventIndex >= 0 && Boolean(withoutLocale[eventIndex + 1]);
     }
     if (provider === "nofomo") {
       return first === "events" && withoutLocale.length >= 2;
