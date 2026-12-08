@@ -115,6 +115,10 @@ export function DraftEventForm({ eventId, version, initialValues, liveStatus }: 
             </label>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
+            <label className={labelClass}>تاريخ الفعالية (حتى لو لم تُعلن الساعة)
+              <input className={inputClass} type="date" name="eventDate" defaultValue={initialValues?.eventDate ?? ""} />
+<FieldError field="eventDate" errors={fieldErrors} />
+            </label>
             <label className={labelClass}>وقت البداية (بتوقيت السعودية)
               <input className={inputClass} type="datetime-local" name="startAt" defaultValue={initialValues?.startAt ?? ""} />
 <FieldError field="startAt" errors={fieldErrors} />
@@ -124,7 +128,7 @@ export function DraftEventForm({ eventId, version, initialValues, liveStatus }: 
 <FieldError field="scheduleLabel" errors={fieldErrors} />
             </label>
           </div>
-          <p className="text-xs text-[#f8eedb]/75">يجب إدخال تاريخ البداية أو وصف الموعد على الأقل. المدينة مضبوطة على جدة.</p>
+          <p className="text-xs text-[#f8eedb]/75">إذا عرفت اليوم دون الساعة، حدّد تاريخ الفعالية واترك وقت البداية فارغًا. إذا لم يُعلن اليوم، اكتب «يحدد لاحقًا» في الوصف. لا تكتب يومًا محددًا في الوصف وحده. المدينة مضبوطة على جدة.</p>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className={labelClass}>السعر يبدأ من (ريال، اختياري)
               <input className={inputClass} name="amountFrom" defaultValue={initialValues?.amountFrom ?? ""} type="number" min="0" max="999999" step="0.01" />
