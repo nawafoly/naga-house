@@ -13,6 +13,18 @@ test("admin list uses the schedule description when precise start is unknown", (
     getAdminEventSchedule(null, "الخميس 12 نوفمبر، فتح الأبواب 8:30 مساءً"),
     "الخميس 12 نوفمبر، فتح الأبواب 8:30 مساءً",
   );
-  assert.equal(getAdminEventSchedule("2026-11-12T20:30:00Z", "قريبًا"), "2026-11-12T20:30:00Z");
+  const expectedTime = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Riyadh",
+  }).format(new Date("2026-12-31T16:00:00.000Z"));
+  assert.equal(getAdminEventSchedule("2026-12-31T16:00:00.000Z", null), expectedTime);
+  assert.match(expectedTime, /ديسمبر/);
+  assert.equal(getAdminEventSchedule("bad legacy date", null), "bad legacy date");
   assert.equal(getAdminEventSchedule(null, "  "), "غير محدد");
 });
