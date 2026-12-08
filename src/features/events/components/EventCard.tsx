@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { isTechnicalTestEvent } from "../domain/technical-test-event";
 
 import {
   eventStatusLabels,
@@ -23,8 +24,9 @@ function formatEventDate(value: string) {
 }
 
 export function EventCard({ event, eager = false, preview = false }: EventCardProps) {
+  const technicalTest = isTechnicalTestEvent(event.slug);
   const price =
-    event.price.amountFrom !== undefined
+    technicalTest ? "لا توجد تذاكر" : event.price.amountFrom !== undefined
       ? `يبدأ من ${event.price.amountFrom} ر.س`
       : "السعر يحدد لاحقًا";
 
@@ -52,6 +54,9 @@ export function EventCard({ event, eager = false, preview = false }: EventCardPr
           <span className="rounded-full border border-brand-cream/30 bg-brand-green/90 px-4 py-2 text-sm font-bold text-brand-cream backdrop-blur-md">
             {getEventCategoryLabel(event.category)}
           </span>
+          {technicalTest && (
+            <span className="rounded-full border border-brand-orange bg-brand-ink px-4 py-2 text-sm font-bold text-brand-cream">اختبار تقني — لا حجوزات</span>
+          )}
           {event.featured && (
             <span className="rounded-full bg-brand-orange px-4 py-2 text-sm font-extrabold text-brand-ink">
               مميز
@@ -97,6 +102,7 @@ export function EventCard({ event, eager = false, preview = false }: EventCardPr
           </div>
         </div>
 
+        {technicalTest && <p className="mt-5 rounded-lg border border-brand-copper/40 px-3 py-2 text-sm font-bold text-brand-copper">هذه ليست فعالية حقيقية ولا تتوفر لها تذاكر.</p>}
         {event.descriptionAr && (
           <p className="mt-5 line-clamp-2 text-sm leading-7 text-brand-ink/75">
             {event.descriptionAr}
