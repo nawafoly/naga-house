@@ -37,6 +37,8 @@ const checks = [
   ["/admin/events", 307, { redirectTo: "/admin/login" }],
   ["/events/naga-publish-cycle-20261208", 404, { robots: true }],
   ["/events/the-goats-jeddah-2026", 200, { robots: true }],
+  // Owner-approved real event, publicly published in Staging on Dec 10.
+  ["/events/new-year-gala-dinner-rixos-obhur-jeddah-2026", 200, { robots: true, security: true }],
 ];
 
 for (const [path, expectedStatus, options] of checks) {
