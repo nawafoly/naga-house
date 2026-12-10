@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
               }
             : {
                 name: "naga-house-db",
-                id: "38587d26-d654-48f2-89a4-f8cf667d0ee8",
+                id: "6eef5aff-5045-4c4c-b2ce-bb7b41b9dbc1",
               }
         ),
 
