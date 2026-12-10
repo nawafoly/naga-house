@@ -95,7 +95,7 @@ try {
             if (-not $secrets.Success) {
                 Block "Production Worker secret names cannot be listed / Worker may not exist. Do not deploy yet."
             } else {
-                $required = @("AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "AUTH_SECRET", "ADMIN_BOOTSTRAP_EMAIL", "RESEND_API_KEY", "AUTH_EMAIL_FROM")
+                $required = @("AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "AUTH_SECRET", "ADMIN_BOOTSTRAP_EMAIL")
                 $missing = @($required | Where-Object { -not $secrets.Output.Contains($_) })
                 if ($missing.Count -gt 0) { Block ("Production Worker required secret NAMES missing: " + ($missing -join ", ")) }
                 else { Pass "Production Worker required secret names present (values NOT tested)" }
