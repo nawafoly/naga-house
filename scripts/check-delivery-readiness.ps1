@@ -19,10 +19,23 @@ function Block([string]$Message) {
 }
 function Invoke-ReadOnly {
     param([string]$Program, [string[]]$Arguments)
-    # Never echo raw CLI output; it can contain account information.
-    $output = & $Program @Arguments 2>&1 | Out-String
-    $exitCode = $LASTEXITCODE
-    return @{ Success = ($exitCode -eq 0); Output = $output }
+    # Cloudflare CLI/npm can write informational notices to native stderr.
+    # In Windows PowerShell 5.1, stderr redirected under Stop raises a
+    # terminating NativeCommandError even when the process exit code is zero.
+    # Scope Continue to this command only and judge the actual exit code.
+    # Never print raw output: it may contain account metadata.
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        $lines = @(& $Program @Arguments 2>&1)
+        $code = $LASTEXITCODE
+        $outputText = ($lines | ForEach-Object { [string]$_ }) -join [Environment]::NewLine
+        return @{ Success = ($code -eq 0); Output = $outputText }
+    } catch {
+        return @{ Success = $false; Output = "" }
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
 }
 
 Push-Location $root
@@ -47,6 +60,12 @@ try {
     if ($env:CLOUDFLARE_ACCOUNT_ID -and $env:CLOUDFLARE_ACCOUNT_ID -ne $account) {
         Block "CLOUDFLARE_ACCOUNT_ID points to a different account."
     } else { $env:CLOUDFLARE_ACCOUNT_ID = $account }
+
+    $cDrive = Get-PSDrive -Name C -ErrorAction SilentlyContinue
+    if ($cDrive -and $cDrive.Free -lt 5GB) {
+        $freeGiB = [Math]::Round($cDrive.Free / 1GB, 2)
+        Block ("C: has only " + $freeGiB + " GiB available; free at least 5 GiB before installing dependencies or building.")
+    } elseif ($cDrive) { Pass "C: available space at least 5 GiB" }
 
     $nodeVersion = & node -p "process.versions.node.split('.')[0]"
     if ($LASTEXITCODE -ne 0 -or [int]$nodeVersion -lt 24) { Block "Node.js >=24 is required." }
