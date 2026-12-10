@@ -46,22 +46,22 @@ function Confirm-CleanWorkingTree {
 # Place npm cache and temporary recovery worktrees on the same roomy
 # drive as the project. Do not consume C: when D: is available.
 $rootDrive = [System.IO.Path]::GetPathRoot($root)
-if ($rootDrive -eq "D:\\") {
+if ($rootDrive -eq "D:\") {
     $dDrive = Get-PSDrive -Name D -ErrorAction Stop
     if ($dDrive.Free -lt 10GB) {
         throw "D: needs at least 10 GiB free for build, deployment, and recovery worktree."
     }
-    $deliveryTemp = "D:\\NAGA-TEMP"
-    $deliveryCache = "D:\\NAGA-NPM-CACHE"
+    $deliveryTemp = "D:\NAGA-TEMP"
+    $deliveryCache = "D:\NAGA-NPM-CACHE"
     New-Item -ItemType Directory -Path $deliveryTemp, $deliveryCache -Force | Out-Null
     $env:TEMP = $deliveryTemp
     $env:TMP = $deliveryTemp
     $env:npm_config_cache = $deliveryCache
     Write-Host "USING_D_DRIVE_FOR_BUILD_AND_RECOVERY" -ForegroundColor Green
-} elseif ($rootDrive -eq "C:\\") {
+} elseif ($rootDrive -eq "C:\") {
     $cDrive = Get-PSDrive -Name C -ErrorAction Stop
     if ($cDrive.Free -lt 5GB) {
-        throw "STOP: C: has less than 5 GiB free. Run this script from the separate D:\\NAGA-HOUSE-DELIVERY clone."
+        throw "STOP: C: has less than 5 GiB free. Run this script from the separate D:\NAGA-HOUSE-DELIVERY clone."
     }
 }
 
