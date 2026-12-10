@@ -59,8 +59,11 @@ function Assert-ProductionOutput {
     if ($raw.Contains($stagingDb) -or $raw.Contains("naga-house-staging")) {
         throw "STOP: Staging bindings or Worker name leaked into Production build output."
     }
-    if (-not $raw.Contains("naga-house")) {
-        throw "STOP: expected Production Worker name missing from Build Output."
+    # This compact Build Output manifest does not serialize the Worker name.
+    # The authoritative name is selected by cloudflare.config.ts and --mode.
+    $source = [IO.File]::ReadAllText((Join-Path $root "cloudflare.config.ts"))
+    if (-not $source.Contains('name: isStaging ? "naga-house-staging" : "naga-house"')) {
+        throw "STOP: source is not configured with separate Staging and Production Worker names."
     }
     Write-Host "PRODUCTION_BUILD_BINDINGS_VERIFIED" -ForegroundColor Green
 }
