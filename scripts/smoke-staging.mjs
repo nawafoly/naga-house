@@ -31,6 +31,8 @@ const checks = [
   ["/", 200, { robots: true, security: true }],
   ["/events", 200, { robots: true, security: true }],
   ["/categories", 200, { robots: true, security: true }],
+  ["/privacy", 200, { robots: true, security: true }],
+  ["/terms", 200, { robots: true, security: true }],
   ["/login", 200, { security: true }],
   ["/admin/login", 200, { security: true }],
   ["/account", 307, { redirectTo: "/login" }],
