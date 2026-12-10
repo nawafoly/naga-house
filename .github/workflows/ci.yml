@@ -49,3 +49,17 @@ jobs:
 
       - name: Production build (Vinext)
         run: npm run build:vinext
+
+      - name: Validate isolated Production build output
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const json = readFileSync(".cloudflare/output/v1/config.json", "utf8");
+          const out = JSON.parse(json);
+          assert.equal(out.buildContext?.mode, "production");
+          assert.ok(json.includes("6eef5aff-5045-4c4c-b2ce-bb7b41b9dbc1"), "Production D1 missing");
+          assert.ok(!json.includes("403eb830-9185-46d3-96eb-d004e0fb563d"), "Staging D1 must be absent");
+          assert.ok(json.includes("naga-house"), "Production Worker missing");
+          console.log("PRODUCTION_BUILD_BINDINGS_VERIFIED");
+          NODE
