@@ -8,7 +8,7 @@ NAGA HOUSE can use **repository-hosted static images** instead of a billable ima
 2. Add it to `public/event-images/` in this repository. Create the folder if it does not exist.
 3. Name the file with lowercase English letters, numbers and hyphens only, for example `jeddah-comedy-2026.webp`. Allowed extensions: `.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`.
 4. Commit the image in a separate PR and deploy it to **Staging** before assigning its URL to an event.
-5. Verify `https://naga-house-staging.nagahouse3.workers.dev/event-images/jeddah-comedy-2026.webp` loads correctly, then enter `/event-images/jeddah-comedy-2026.webp` in the event's image field.
+5. Verify `https://naga-house-staging.housenaga95.workers.dev/event-images/jeddah-comedy-2026.webp` loads correctly, then enter `/event-images/jeddah-comedy-2026.webp` in the event's image field.
 6. When releasing to production, deploy the same committed asset before publishing the event using it.
 
 Existing `https://images.unsplash.com/...` references remain supported.
