@@ -45,5 +45,5 @@ test("public routing applies the robots header without intercepting auth or asse
   const source = readFileSync(new URL("../src/proxy.ts", import.meta.url), "utf8");
   assert.match(source, /stagingRobotsHeader\(request\.nextUrl\.hostname\)/);
   assert.match(source, /response\.headers\.set\("X-Robots-Tag", robots\)/);
-  assert.match(source, /matcher:\s*\["\/", "\/events\/:path\*", "\/categories\/:path\*"\]/);
+  assert.match(source, /matcher:\s*\["\/", "\/events\/:path\*", "\/categories\/:path\*", "\/privacy", "\/terms"\]/);
 });
