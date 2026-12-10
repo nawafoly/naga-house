@@ -95,6 +95,15 @@ try {
     $sql = "INSERT INTO events (" + ($cols -join ",") + ") SELECT " + ($val -join ",") +
         " WHERE NOT EXISTS (SELECT 1 FROM events WHERE slug=" + (SqlText $slug) + ")"
     RunD1 $prodDb $sql
+    # Preserve an explicit operations audit with no impersonated admin actor.
+    # An existing slug never creates an extra audit record: we use the new UUID.
+    $auditId = [Guid]::NewGuid().ToString()
+    $auditAfter = '{"slug":"new-year-gala-dinner-rixos-obhur-jeddah-2026","status":"draft","origin":"reviewed_editorial_proposal"}'
+    $auditSql = "INSERT INTO admin_audit_logs (id,actor_admin_id,action,entity_type,entity_id,after_json) SELECT " +
+        (SqlText $auditId) + ",NULL," + (SqlText "event.ops_import") + "," +
+        (SqlText "event") + "," + (SqlText $eventId) + "," + (SqlText $auditAfter) +
+        " FROM events WHERE id=" + (SqlText $eventId)
+    RunD1 $prodDb $auditSql
     $checkSql = "SELECT slug, status, event_date, start_at, amount_from, ticket_provider FROM events WHERE slug=" + (SqlText $slug) + " LIMIT 1"
     RunD1 $prodDb $checkSql
     Write-Host "PRODUCTION_RIXOS_DRAFT_INSERT_ATTEMPTED" -ForegroundColor Green
