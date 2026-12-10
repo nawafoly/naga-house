@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $account = "230da8f12c2a10e9502e0254b633f08c"
 $stagingDb = "403eb830-9185-46d3-96eb-d004e0fb563d"
-$productionDb = "38587d26-d654-48f2-89a4-f8cf667d0ee8"
+$productionDb = "6eef5aff-5045-4c4c-b2ce-bb7b41b9dbc1"
 $errorsFound = New-Object System.Collections.Generic.List[string]
 $diskLow = $false
 
