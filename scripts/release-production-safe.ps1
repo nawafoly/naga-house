@@ -121,8 +121,70 @@ try {
     if ($confirmation -cne "DEPLOY-NAGA-PRODUCTION") { throw "Upload cancelled before any secret was requested." }
 
     $googleId = (Read-Host "Paste Google Production Client ID (visible, NOT the secret)").Trim()
-    if ($googleId -notmatch '^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$') {
+    if ($googleId -notmatch '^[A-Za-z0-9-]+\.apps\.googleusercontent\.com
+    $googleSecret = Read-PrivateString "Paste NEW Google Production Client Secret (hidden)"
+    if ([string]::IsNullOrWhiteSpace($googleSecret) -or $googleSecret.Length -lt 10) {
+        throw "Invalid Google Client Secret length."
+    }
+    $ownerEmail = "housenaga95@gmail.com"
+
+    # Generate an independent 512-bit Production session signing key.
+    $random = New-Object byte[] 64
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($random) } finally { $rng.Dispose() }
+    $sessionSecret = [Convert]::ToBase64String($random).TrimEnd('=').Replace('+','-').Replace('/','_')
+    [Array]::Clear($random, 0, $random.Length)
+
+    # The temporary JSON must be OUTSIDE Git, readable only by this Windows user.
+    # Unlike dotenv, JSON does not expand dollar signs in client-secret values.
+    $secretDirectory = Join-Path $env:TEMP ("naga-prod-secrets-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $secretDirectory -ErrorAction Stop | Out-Null
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $acl = Get-Acl -LiteralPath $secretDirectory
+    $acl.SetAccessRuleProtection($true, $false)
+    $acl.SetOwner($identity.User)
+    $rule = [Security.AccessControl.FileSystemAccessRule]::new(
+        $identity.User, "FullControl", "ContainerInherit, ObjectInherit", "None", "Allow"
+    )
+    $acl.AddAccessRule($rule)
+    Set-Acl -LiteralPath $secretDirectory -AclObject $acl -ErrorAction Stop
+    $secretFile = Join-Path $secretDirectory "production.json"
+    $values = [ordered]@{
+        AUTH_GOOGLE_ID = $googleId
+        AUTH_GOOGLE_SECRET = $googleSecret
+        AUTH_SECRET = $sessionSecret
+        ADMIN_BOOTSTRAP_EMAIL = $ownerEmail
+    }
+    $json = $values | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($secretFile, $json, (New-Object Text.UTF8Encoding($false)))
+    $json = $null
+    $googleSecret = $null
+    $sessionSecret = $null
+    $values.Clear()
+
+    Write-Host "Uploading only Worker naga-house. Temporary secrets JSON is access-restricted and removed after upload." -ForegroundColor Yellow
+    Invoke-Checked "npx.cmd" @("--no-install", "cf", "deploy", "--mode", "production", "--prebuilt", "--no-provision", "--secrets-file", $secretFile)
+    Write-Host "PRODUCTION_WORKER_UPLOADED" -ForegroundColor Green
+    Invoke-Checked "node.exe" @("scripts/smoke-production.mjs")
+    Write-Host "PRODUCTION_PRELAUNCH_RELEASE_PASSED" -ForegroundColor Green
+    Write-Host "Next: manually test Google ADMIN and VISITOR login. This is NOT final public-launch approval."
+} finally {
+    # Remove ephemeral plaintext secrets even after a failed deployment.
+    if ($secretFile -and (Test-Path -LiteralPath $secretFile)) {
+        try { Remove-Item -LiteralPath $secretFile -Force -ErrorAction Stop }
+        catch { Write-Warning "URGENT: temporary secret file cleanup failed. Delete the file manually." }
+    }
+    if ($secretDirectory -and (Test-Path -LiteralPath $secretDirectory)) {
+        try { Remove-Item -LiteralPath $secretDirectory -Recurse -Force -ErrorAction Stop }
+        catch { Write-Warning "Secret temp directory could not be deleted; check it manually." }
+    }
+    Pop-Location
+}
+) {
         throw "Invalid Production Google Client ID format."
+    }
+    if (-not $googleId.StartsWith("991431014730-o24", [StringComparison]::OrdinalIgnoreCase)) {
+        throw "STOP: this does not match the NAGA HOUSE Production OAuth client shown in Google Cloud. Do not paste Staging client ID."
     }
     $googleSecret = Read-PrivateString "Paste NEW Google Production Client Secret (hidden)"
     if ([string]::IsNullOrWhiteSpace($googleSecret) -or $googleSecret.Length -lt 10) {
