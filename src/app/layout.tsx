@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { SiteHeader } from "@/components/layout";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 import "./globals.css";
 
@@ -58,6 +59,7 @@ export default function RootLayout({
       <body className="bg-background text-foreground">
         <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );
