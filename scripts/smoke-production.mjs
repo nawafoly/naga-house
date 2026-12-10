@@ -55,6 +55,7 @@ for (const [path, expectedCallback] of [
     const configured = ok
       && destination.hostname === "accounts.google.com"
       && actualCallback === base + expectedCallback
+      && clientId.startsWith("991431014730-o24")
       && clientId.endsWith(".apps.googleusercontent.com")
       && scope.includes("openid") && scope.includes("email")
       && (response.headers.get("set-cookie") ?? "").includes("naga_");
