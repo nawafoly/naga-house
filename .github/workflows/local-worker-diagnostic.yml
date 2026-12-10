@@ -13,6 +13,8 @@ on:
       - migrations/**
       - scripts/diagnose-local-worker.mjs
       - scripts/release-staging-safe.ps1
+      - scripts/release-production-safe.ps1
+      - scripts/smoke-production.mjs
       - scripts/check-delivery-readiness.ps1
       - scripts/prepare-delivery-on-d.ps1
       - src/**
@@ -62,7 +64,7 @@ jobs:
         run: |
           $tokens = $null
           $parseErrors = $null
-          foreach ($file in @("scripts/release-staging-safe.ps1", "scripts/check-delivery-readiness.ps1", "scripts/prepare-delivery-on-d.ps1")) {
+          foreach ($file in @("scripts/release-staging-safe.ps1", "scripts/check-delivery-readiness.ps1", "scripts/prepare-delivery-on-d.ps1", "scripts/release-production-safe.ps1")) {
             $tokens = $null
             $parseErrors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$parseErrors) | Out-Null
