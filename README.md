@@ -11,10 +11,20 @@ does not process payments or sell tickets.
 - Cloudflare D1 (SQLite) with separate staging and production bindings
 - Google OAuth for administrator and visitor sessions
 
-## Status
+## Status — December 10, 2026
 
-**Staging only** is used for feature verification. Production is not an
-automatic promotion target.
+**Production deployed and functionally accepted:** https://naga-house.housenaga95.workers.dev
+
+- Separate Cloudflare Production Worker and D1; the staging database and Worker remain isolated.
+- Production administrator and independent visitor Google sign-ins were manually verified, with administrator access denied to the unprivileged visitor.
+- One real Rixos Obhur event was reviewed, published, publicly viewable and manually linked to its official Platinumlist ticket page.
+- Production health checks, protected redirects and OAuth start routes passed; technical acceptance passed on the owner's Windows workstation.
+- **Not yet a final commercial/public SEO launch:** the site remains on a shared `workers.dev` host with public-page `noindex`, Google Audience was last observed in Testing, legal text awaits owner approval, and no independently owned domain is verified.
+- Latest code remains in `fix/email-verification-20261206` and PR #25 is draft/unmerged. Do not assume `main` matches the deployed version.
+- [**Complete current delivery and acceptance handoff**](docs/HANDOFF-READY-2026-12-10.md)
+
+Staging remains the independent verification environment. Production is never
+an automatic promotion target.
 
 - Admins create drafts, preview them privately, edit approved events and
   publish with an explicit slug confirmation.
