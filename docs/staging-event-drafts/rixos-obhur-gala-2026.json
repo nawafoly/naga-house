@@ -1,0 +1,23 @@
+{
+  "kind": "naga-house-staging-event-draft-proposal",
+  "status": "draft",
+  "verifiedAt": "2026-12-08",
+  "titleAr": "حفل عشاء رأس السنة في ريكسوس أبحر جدة",
+  "titleEn": "New Year Gala Dinner at Rixos Obhur",
+  "slug": "new-year-gala-dinner-rixos-obhur-jeddah-2026",
+  "descriptionAr": "أسعار التذاكر: الأطفال من عمر 6 إلى 12 سنة تبدأ من 299 ريال، والبالغون تبدأ تذاكرهم من 599 ريال. استقبلوا عام 2027 بأمسية عشاء احتفالية في منتجع ريكسوس أبحر جدة، تتضمن موسيقى حية وعروضًا فنية واستعراضية، يليها احتفال موسيقي حتى الثالثة صباحًا. يبدأ البرنامج يوم الخميس 31 ديسمبر 2026 الساعة 7 مساءً، وتُفتح الأبواب الساعة 6 مساءً. الأسعار والتوافر والشروط قابلة للتغيير، وتُراجع عبر صفحة Platinumlist الرسمية. الصورة المستخدمة توضيحية وليست صورة رسمية للفعالية.",
+  "category": "dining",
+  "venue": "ACT Stage 1، منتجع وفلل ريكسوس أبحر جدة، أبحر الشمالية",
+  "eventDate": "2026-12-31",
+  "startAt": "2026-12-31T19:00",
+  "scheduleLabel": "الخميس 31 ديسمبر 2026، 7 مساءً (فتح الأبواب 6 مساءً)",
+  "amountFrom": 299,
+  "ticketProvider": "platinumlist",
+  "ticketUrl": "https://jeddah.platinumlist.net/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
+  "imageUrl": "https://images.unsplash.com/photo-1750943082258-19073a2fe5b8?auto=format&fit=crop&w=1600&q=80",
+  "imageNotice": "Illustrative licensed free Unsplash photo of a waiter serving a gourmet dish; no visible alcohol; not an official photo of Rixos Obhur or the event. Credit Tommaso Ubezio / Unsplash; avoid presenting it as genuine event imagery.",
+  "sourceUrl": "https://jeddah.platinumlist.net/ar/event-tickets/110469/new-year-gala-dinner-at-rixos-abhur",
+  "sourceNotes": "Platinumlist lists gala Thursday 31 Dec 2026, doors 18:00, start 19:00; child 6-12 tickets from SAR 299 and adult tickets from SAR 599. Manual ticket availability and source-image license review required before publishing. This JSON is a proposal only and DOES NOT create any remote D1 event.",
+  "reviewNotes": "Manual staging visual QA 2026-12-08: dining category fixed in D1; description clearly distinguishes children SAR 299 and adult SAR 599; event time rendered correctly in public preview; booking button disabled until publish. Previous generic photo contained wine-style stemware; use proposed replacement image above (licensed Unsplash, visibly plated dish) or authorized event organizer art before publish. City Arabic localization is in repository, pending deployment. No Production or D1 changes performed by this edit.",
+  "imageSourceUrl": "https://unsplash.com/photos/a-waiter-presents-a-dish-of-prepared-food-q6WAZcQk2nk"
+}

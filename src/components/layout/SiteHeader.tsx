@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { AdminHeaderLink } from "./AdminHeaderLink";
 
@@ -8,7 +9,10 @@ const navigationItems = [
   { label: "التصنيفات", href: "/categories" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const jar = await cookies();
+  // Cookie presence is a display hint only. /account validates D1 session.
+  const visitorCookiePresent = Boolean(jar.get("naga_visitor_session")?.value || jar.get("naga_visitor_email_session")?.value);
   return (
     <header className="sticky top-0 z-50 border-b border-brand-cream/15 bg-brand-ink/95 text-brand-cream backdrop-blur-xl">
       <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:h-[92px] sm:px-6 lg:h-[100px] lg:px-8">
@@ -44,7 +48,7 @@ export function SiteHeader() {
             جدة
           </span>
 
-          <AdminHeaderLink />
+          <AdminHeaderLink visitorCookiePresent={visitorCookiePresent} />
         </div>
       </div>
 
@@ -61,7 +65,7 @@ export function SiteHeader() {
             {item.label}
           </Link>
         ))}
-        <AdminHeaderLink mobile />
+        <AdminHeaderLink mobile visitorCookiePresent={visitorCookiePresent} />
       </nav>
     </header>
   );

@@ -1,5 +1,6 @@
 /** Parse and validate a D1-only draft. Never create a published event here. */
 import { eventCategoryKeys } from "../../events/domain/event-category.ts";
+import { isValidEventDate, scheduleHasExplicitDate } from "../../events/domain/event-date.ts";
 
 // URLSearchParams percent-encodes Arabic text; 20 KB would reject valid 5000-character descriptions.
 export const MAX_DRAFT_FORM_BODY_BYTES = 64 * 1024;
@@ -12,6 +13,7 @@ export interface DraftEventInput {
   category: string;
   venue: string;
   startAt: string | null;
+  eventDate: string | null;
   scheduleLabel: string | null;
   amountFrom: number | null;
   ticketProvider: "webook" | "ticketmx" | "platinumlist" | "nofomo";
@@ -20,7 +22,7 @@ export interface DraftEventInput {
 
 export type DraftField =
   | "slug" | "titleAr" | "titleEn" | "descriptionAr" | "imageUrl"
-  | "category" | "venue" | "startAt" | "scheduleLabel" | "amountFrom"
+  | "category" | "venue" | "startAt" | "eventDate" | "scheduleLabel" | "amountFrom"
   | "ticketProvider" | "ticketUrl";
 export type DraftFieldErrors = Partial<Record<DraftField, string>>;
 export type DraftEventValidation =
@@ -73,6 +75,7 @@ export function validateDraftEventForm(form: FormData): DraftEventValidation {
   const category = read(form, "category", 32);
   const venue = read(form, "venue", 160);
   const timeInput = read(form, "startAt", 32);
+  const dateInput = read(form, "eventDate", 10);
   const scheduleLabel = read(form, "scheduleLabel", 160);
   const amountInput = read(form, "amountFrom", 16);
   const provider = read(form, "ticketProvider", 32);
@@ -94,8 +97,19 @@ export function validateDraftEventForm(form: FormData): DraftEventValidation {
 
   const startAt = timeInput ? localSaudiDate(timeInput) : null;
   if (timeInput === null || (timeInput && !startAt)) errors.startAt = "وقت البداية غير صالح. استخدم تاريخًا ووقتًا صحيحين بتوقيت السعودية.";
+  const selectedDate = dateInput && isValidEventDate(dateInput) ? dateInput : null;
+  if (dateInput === null || (dateInput && !selectedDate)) errors.eventDate = "تاريخ الفعالية غير صالح. اختر يومًا صحيحًا من التقويم.";
+  if (selectedDate && startAt && selectedDate !== timeInput?.slice(0, 10)) {
+    errors.eventDate = "تاريخ الفعالية يجب أن يطابق يوم البداية بتوقيت السعودية.";
+  }
+  const eventDate = selectedDate ?? (startAt ? timeInput!.slice(0, 10) : null);
   if (scheduleLabel === null) errors.scheduleLabel = "وصف الموعد يتجاوز 160 حرفًا.";
-  if (!timeInput && !scheduleLabel) errors.scheduleLabel = "أدخل وصف موعد مثل «يحدد لاحقًا» أو اختر وقت البداية.";
+  if (!startAt && !eventDate && !scheduleLabel) errors.scheduleLabel = "اختر تاريخ الفعالية أو أدخل وصفًا مثل «يحدد لاحقًا».";
+  if (!startAt && !eventDate && scheduleLabel && scheduleHasExplicitDate(scheduleLabel)) {
+    errors.eventDate = "الوصف يحتوي على تاريخ محدد. أدخل تاريخ الفعالية في حقل التاريخ حتى تُخفى بعد انتهائها.";
+  }
+  // The legacy D1 constraint needs a schedule label whenever start_at is NULL.
+  const effectiveSchedule = scheduleLabel || (eventDate && !startAt ? "الوقت يحدد لاحقًا" : null);
 
   let amountFrom: number | null = null;
   if (amountInput === null || (amountInput !== "" && !/^(?:0|[1-9]\d{0,5})(?:\.\d{1,2})?$/.test(amountInput))) {
@@ -111,7 +125,7 @@ export function validateDraftEventForm(form: FormData): DraftEventValidation {
     value: {
       slug: slug!, titleAr: titleAr!, titleEn: titleEn || null,
       descriptionAr: descriptionAr || null, imageUrl: imageUrl!, category: category!,
-      venue: venue!, startAt, scheduleLabel: scheduleLabel || null,
+      venue: venue!, startAt, eventDate, scheduleLabel: effectiveSchedule,
       amountFrom, ticketProvider: provider as DraftEventInput["ticketProvider"],
       ticketUrl: ticketUrl!,
     },

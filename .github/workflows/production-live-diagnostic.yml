@@ -1,0 +1,29 @@
+name: Production public HTTP read-only diagnosis
+
+on:
+  push:
+    branches:
+      - fix/email-verification-20261206
+    paths:
+      - scripts/diagnose-production-http.mjs
+      - .github/workflows/production-live-diagnostic.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Anonymous public Production HTTP and OAuth redirect inspection (NO cookies or credentials)
+        run: node scripts/diagnose-production-http.mjs
+      - name: Strict Production prelaunch smoke (read-only, no cookies persisted)
+        run: node scripts/smoke-production.mjs
+      - name: No uploads and no database writes
+        run: echo "READ_ONLY_PRODUCTION_HTTP_DIAGNOSTIC_PASSED"

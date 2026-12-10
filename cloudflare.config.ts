@@ -27,17 +27,16 @@ export default defineConfig(({ mode }) => {
       env: {
         ASSETS: bindings.assets(),
 
-        IMAGES: bindings.images(),
 
         DB: bindings.d1(
           isStaging
             ? {
                 name: "naga-house-staging-db",
-                id: "4decfc60-ef14-4199-bed2-d74624e083a9",
+                id: "403eb830-9185-46d3-96eb-d004e0fb563d",
               }
             : {
                 name: "naga-house-db",
-                id: "38587d26-d654-48f2-89a4-f8cf667d0ee8",
+                id: "6eef5aff-5045-4c4c-b2ce-bb7b41b9dbc1",
               }
         ),
 
@@ -45,6 +44,15 @@ export default defineConfig(({ mode }) => {
         AUTH_GOOGLE_SECRET: bindings.secret(),
         AUTH_SECRET: bindings.secret(),
         ADMIN_BOOTSTRAP_EMAIL: bindings.secret(),
+        // Email sender is not verified for Production yet. Avoid requiring
+        // nonexistent email-provider credentials for a Google-only launch.
+        // Staging retains its existing email credentials and behavior.
+        ...(isStaging
+          ? {
+              RESEND_API_KEY: bindings.secret(),
+              AUTH_EMAIL_FROM: bindings.secret(),
+            }
+          : {}),
       },
     }),
   };

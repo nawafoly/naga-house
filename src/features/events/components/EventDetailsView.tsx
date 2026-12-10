@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { eventStatusLabels, eventStatusNotice, getEventCategoryLabel, isTrustedTicketUrl, type Event } from "@/features/events/domain";
+import { hasEventTimeElapsed } from "@/features/events/domain/event-availability";
+import { formatSaudiEventDate } from "@/features/events/domain/event-date";
+import { isTechnicalTestEvent } from "@/features/events/domain/technical-test-event";
 
 function formatEventDate(value: string) {
   return new Intl.DateTimeFormat(
@@ -30,21 +33,27 @@ export function EventDetailsView({
   event: Event;
   preview?: boolean;
 }) {
+  const technicalTest = isTechnicalTestEvent(event.slug);
+  const cityLabel = event.location.city.trim().toLowerCase() === "jeddah"
+    ? "جدة"
+    : event.location.city;
+  const illustrativeImage = (event.coverImageUrl ?? event.imageUrl).startsWith("https://images.unsplash.com/");
   const hasPrice =
     event.price.amountFrom !== undefined;
 
-  const price = hasPrice
+  const price = technicalTest ? "لا توجد تذاكر" : hasPrice
     ? `${event.price.amountFrom} ر.س`
     : "يحدد لاحقًا";
 
-  const canBook = event.status === "published" && isTrustedTicketUrl(
+  const hasElapsed = hasEventTimeElapsed(event);
+  const canBook = !technicalTest && event.status === "published" && !hasElapsed && isTrustedTicketUrl(
     event.ticketProvider,
     event.ticketUrl
   );
 
   const eventDate = event.startAt
     ? formatEventDate(event.startAt)
-    : null;
+    : event.eventDate ? formatSaudiEventDate(event.eventDate) : null;
 
   const eventTime = event.startAt
     ? formatEventTime(event.startAt)
@@ -55,6 +64,7 @@ export function EventDetailsView({
 
   return (
     <main className="min-h-screen bg-brand-cream text-brand-ink">
+      {technicalTest && <div role="status" className="bg-[#613c32] px-5 py-4 text-center text-base font-extrabold text-brand-cream">اختبار تقني فقط — ليست فعالية حقيقية ولا توجد تذاكر أو حجوزات</div>}
       <section className="relative isolate overflow-hidden bg-brand-green pb-10 pt-7 text-brand-cream sm:pb-14 lg:pb-16">
         <div
           aria-hidden="true"
@@ -87,6 +97,11 @@ export function EventDetailsView({
               <span className="rounded-full border border-brand-cream/30 bg-brand-green/90 px-5 py-2.5 text-sm font-bold text-brand-cream backdrop-blur-md">
                 {getEventCategoryLabel(event.category)}
               </span>
+              {illustrativeImage && (
+                <span className="rounded-full border border-brand-cream/30 bg-brand-ink/75 px-4 py-2 text-xs font-bold text-brand-cream">
+                  صورة توضيحية
+                </span>
+              )}
 
               {event.featured && (
                 <span className="rounded-full bg-brand-orange px-5 py-2.5 text-sm font-extrabold text-brand-ink">
@@ -108,12 +123,13 @@ export function EventDetailsView({
               </h1>
 
               <p className="mt-5 text-base font-bold text-brand-cream/90 sm:text-lg">
-                {event.location.city} · {event.location.venue}
+                {cityLabel} · {event.location.venue}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 text-base font-semibold text-brand-cream sm:text-lg">
                 <span>{primarySchedule}</span>
                 {eventTime && <span>{eventTime}</span>}
+                {!eventTime && event.eventDate && event.scheduleLabel && <span>{event.scheduleLabel}</span>}
                 <span className="rounded-full border border-brand-orange/50 bg-brand-orange/20 px-4 py-1.5 font-bold text-brand-cream">
                   {hasPrice ? `يبدأ من ${price}` : price}
                 </span>
@@ -149,6 +165,7 @@ export function EventDetailsView({
                   {eventTime}
                 </p>
               )}
+              {!eventTime && event.eventDate && event.scheduleLabel && <p className="mt-2 text-base font-semibold text-brand-ink/75">{event.scheduleLabel}</p>}
             </section>
 
             <section className="rounded-[28px] border border-brand-green/15 bg-[#fffaf0] p-6 shadow-[0_10px_25px_rgba(34,34,34,0.05)] sm:p-7">
@@ -158,7 +175,7 @@ export function EventDetailsView({
                 {event.location.venue}
               </p>
               <p className="mt-2 text-base font-semibold text-brand-ink/75">
-                {event.location.city}
+                {cityLabel}
               </p>
             </section>
           </div>
@@ -222,11 +239,11 @@ export function EventDetailsView({
                     disabled
                     className="mt-2 flex h-16 w-full cursor-not-allowed items-center justify-center gap-3 rounded-full bg-brand-green/15 px-6 text-lg font-bold text-brand-green/60"
                   >
-                    احجز الآن
-                    <span aria-hidden="true">↗</span>
+                    {technicalTest ? "لا توجد تذاكر — اختبار تقني" : "احجز الآن"}
+                    {!technicalTest && <span aria-hidden="true">↗</span>}
                   </button>
                   <p className="text-center text-sm leading-6 text-brand-copper">
-                    {preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
+                    {technicalTest ? "اختبار تقني داخلي على Staging. لا توجد تذاكر فعلية ولا يتم توجيه الزائر إلى رابط الحجز التجريبي." : preview ? "هذه معاينة خاصة للمسودة. الحجز غير متاح قبل النشر." : hasElapsed ? "انتهى موعد هذه الفعالية. الحجز مغلق." : eventStatusNotice[event.status] ?? "رابط التذكرة الرسمي لهذه الفعالية لم يُضف بعد."}
                   </p>
                 </>
               )}

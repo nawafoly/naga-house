@@ -15,12 +15,15 @@ interface D1Query {
 }
 interface D1Database {
   prepare(sql: string): D1Query;
+  /** Cloudflare D1 batch commits all statements atomically. */
+  batch(statements: D1Query[]): Promise<Array<{ success: boolean; meta?: { changes?: number } }>>;
 }
 
 type AdminRow = { id: string; google_sub: string; email: string; display_name: string | null; role: "owner" | "admin" | "editor"; status: "active" | "disabled" };
 export type AdminSession = Pick<AdminRow, "id" | "email" | "display_name" | "role">;
 
 type GoogleProfile = { sub?: string; email?: string; email_verified?: boolean | string; name?: string };
+export type GoogleAuthFailureStage = "state" | "token" | "token_response" | "userinfo" | "profile";
 
 /** Workerd bindings in Vinext; local dotenv is also read as a server-side fallback. */
 function configValue(key: string): string {
@@ -52,12 +55,12 @@ export function cookieOptions(url: string) {
 export function oauthCookieName() { return STATE_COOKIE; }
 export function sessionCookieName() { return SESSION_COOKIE; }
 
-export async function googleAuthorization(requestUrl: string) {
+export async function googleAuthorization(requestUrl: string, callbackPath = "/api/auth/callback/google") {
   const { id, secret } = getGoogleConfig();
   const state: OAuthState = { state: randomToken(), verifier: randomToken(), issuedAt: Date.now() };
   const cookie = await sealOAuthState(state, secret);
   const origin = new URL(requestUrl).origin;
-  const callbackUrl = `${origin}/api/auth/callback/google`;
+  const callbackUrl = `${origin}${callbackPath}`;
   const params = new URLSearchParams({
     client_id: id,
     redirect_uri: callbackUrl,
@@ -71,10 +74,22 @@ export async function googleAuthorization(requestUrl: string) {
   return { url: `https://accounts.google.com/o/oauth2/v2/auth?${params}`, cookie };
 }
 
-export async function verifiedGoogleProfile(requestUrl: string, code: string, returnedState: string, stateCookie: string | undefined) {
+export async function verifiedGoogleProfile(
+  requestUrl: string,
+  code: string,
+  returnedState: string,
+  stateCookie: string | undefined,
+  callbackPath = "/api/auth/callback/google",
+  onFailure?: (stage: GoogleAuthFailureStage) => void
+) {
   const { id, clientSecret, secret } = getGoogleConfig();
   const state = await openOAuthState(stateCookie, secret);
-  if (!state || state.state !== returnedState || !code || code.length > 4096) return null;
+  if (!state || state.state !== returnedState || !code || code.length > 4096) {
+    // Fixed diagnostic only: never include OAuth codes, tokens, state or cookies.
+    console.warn("NAGA_ADMIN_GOOGLE_AUTH: OAUTH_STATE_INVALID");
+    onFailure?.("state");
+    return null;
+  }
 
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -83,23 +98,39 @@ export async function verifiedGoogleProfile(requestUrl: string, code: string, re
       code,
       client_id: id,
       client_secret: clientSecret,
-      redirect_uri: `${new URL(requestUrl).origin}/api/auth/callback/google`,
+      redirect_uri: `${new URL(requestUrl).origin}${callbackPath}`,
       grant_type: "authorization_code",
       code_verifier: state.verifier,
     }),
     cache: "no-store",
   });
-  if (!tokenResponse.ok) return null;
+  if (!tokenResponse.ok) {
+    console.warn("NAGA_ADMIN_GOOGLE_AUTH: TOKEN_EXCHANGE_FAILED");
+    onFailure?.("token");
+    return null;
+  }
   const token: { access_token?: unknown; token_type?: unknown } = await tokenResponse.json();
-  if (typeof token.access_token !== "string" || typeof token.token_type !== "string" || !/^bearer$/i.test(token.token_type)) return null;
+  if (typeof token.access_token !== "string" || typeof token.token_type !== "string" || !/^bearer$/i.test(token.token_type)) {
+    console.warn("NAGA_ADMIN_GOOGLE_AUTH: TOKEN_RESPONSE_INVALID");
+    onFailure?.("token_response");
+    return null;
+  }
 
   // Google returns a validated subject only for an access token issued by Google.
   const userResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${token.access_token}` }, cache: "no-store",
   });
-  if (!userResponse.ok) return null;
+  if (!userResponse.ok) {
+    console.warn("NAGA_ADMIN_GOOGLE_AUTH: USERINFO_FETCH_FAILED");
+    onFailure?.("userinfo");
+    return null;
+  }
   const profile: GoogleProfile = await userResponse.json();
-  if (!profile.sub || !profile.email || !(profile.email_verified === true || profile.email_verified === "true")) return null;
+  if (!profile.sub || !profile.email || !(profile.email_verified === true || profile.email_verified === "true")) {
+    console.warn("NAGA_ADMIN_GOOGLE_AUTH: USERINFO_PROFILE_INVALID");
+    onFailure?.("profile");
+    return null;
+  }
   return {
     googleSub: profile.sub,
     email: profile.email.trim().toLowerCase(),

@@ -48,6 +48,7 @@ export const eventSchema = z
     location: eventLocationSchema,
 
     startAt: z.iso.datetime().optional(),
+    eventDate: z.iso.date().optional(),
     endAt: z.iso.datetime().optional(),
     scheduleLabel: z.string().min(1).optional(),
 
@@ -65,6 +66,7 @@ export const eventSchema = z
   .refine(
     (event) =>
       event.startAt !== undefined ||
+      event.eventDate !== undefined ||
       event.scheduleLabel !== undefined,
     {
       message:

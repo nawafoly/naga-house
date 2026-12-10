@@ -17,7 +17,7 @@ type PreviewRow = {
   image_url: string; cover_image_url: string | null;
   category: string; city: string; venue: string;
   latitude: number | null; longitude: number | null;
-  start_at: string | null; end_at: string | null; schedule_label: string | null;
+  start_at: string | null; event_date: string | null; end_at: string | null; schedule_label: string | null;
   amount_from: number | null; ticket_provider: TicketProvider; ticket_url: string;
   featured: number; created_at: string; updated_at: string;
 };
@@ -39,7 +39,7 @@ export default async function PreviewAdminDraft({
   // Never use public D1 reads for preview. Only authenticated admins may view drafts.
   const row = await getAdminDb().prepare(`SELECT id, slug, title_ar, title_en,
     description_ar, description_en, image_url, cover_image_url, category, city, venue,
-    latitude, longitude, start_at, end_at, schedule_label, amount_from,
+    latitude, longitude, start_at, event_date, end_at, schedule_label, amount_from,
     ticket_provider, ticket_url, featured, created_at, updated_at
     FROM events WHERE id = ? AND status = 'draft' AND deleted_at IS NULL LIMIT 1`)
     .bind(id).first<PreviewRow>();
@@ -61,6 +61,7 @@ export default async function PreviewAdminDraft({
       latitude: row.latitude ?? undefined, longitude: row.longitude ?? undefined,
     },
     startAt: row.start_at ?? undefined,
+    eventDate: row.event_date ?? undefined,
     endAt: row.end_at ?? undefined,
     scheduleLabel: row.schedule_label ?? undefined,
     price: { amountFrom: row.amount_from ?? undefined, currency: "SAR" },

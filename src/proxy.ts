@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 
 // Public HTML routes only; do not intercept images, JS, admin auth, or APIs.
 export const config = {
-  matcher: ["/", "/events/:path*", "/categories/:path*"],
+  matcher: ["/", "/events/:path*", "/categories/:path*", "/privacy", "/terms"],
 };

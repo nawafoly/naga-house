@@ -6,6 +6,7 @@ import test from "node:test";
 import { publishDraftEvent } from "../src/features/admin/server/publish-event.ts";
 
 const migration = readFileSync(new URL("../migrations/0001_admin_foundation.sql", import.meta.url), "utf8");
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
 const actor = crypto.randomUUID();
 
 const validators = {
@@ -17,6 +18,7 @@ function setup() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   sqlite.exec(migration);
+  sqlite.exec(eventDateMigration);
   sqlite.prepare("INSERT INTO admin_users (id,google_sub,email,role) VALUES (?,?,?,'owner')")
     .run(actor, "google-sub", "owner@example.test");
   const insert = sqlite.prepare(`INSERT INTO events (
@@ -115,5 +117,21 @@ test("failed event update rolls back the publication audit in the same D1 batch"
     );
     assert.equal(sqlite.prepare("SELECT status FROM events WHERE id = ?").get(ids.draft).status, "draft");
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM admin_audit_logs").get().n, 0);
+  } finally { sqlite.close(); }
+});
+
+test("publication rejects expired or date-hidden drafts without changing audit logs", async () => {
+  const { sqlite, db, ids } = setup();
+  try {
+    sqlite.prepare("UPDATE events SET event_date = ? WHERE id = ?").run("2026-11-12", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "invalid");
+    sqlite.prepare("UPDATE events SET event_date = NULL, schedule_label = ? WHERE id = ?")
+      .run("الخميس 12 نوفمبر 2026، فتح الأبواب 8:30 مساءً", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "invalid");
+    sqlite.prepare("UPDATE events SET event_date = ?, schedule_label = ? WHERE id = ?")
+      .run("2099-01-12", "الساعة تعلن لاحقًا", ids.draft);
+    assert.equal(await publishDraftEvent(db, actor, ids.draft, "test-draft", validators), "published");
+    const logs = sqlite.prepare("SELECT action FROM admin_audit_logs WHERE entity_id = ?").all(ids.draft);
+    assert.deepEqual(logs.map((row) => row.action), ["event.publish"]);
   } finally { sqlite.close(); }
 });

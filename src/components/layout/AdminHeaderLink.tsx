@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { adminEntryForPath } from "./admin-entry-model";
 
-export function AdminHeaderLink({ mobile = false }: { mobile?: boolean }) {
-  const entry = adminEntryForPath(usePathname(), mobile);
+export function AdminHeaderLink({ mobile = false, visitorCookiePresent = false }: { mobile?: boolean; visitorCookiePresent?: boolean }) {
+  const entry = adminEntryForPath(usePathname(), mobile, visitorCookiePresent);
 
   return (
     <Link

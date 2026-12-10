@@ -164,12 +164,12 @@ export async function POST(request: NextRequest) {
       db.prepare(
         `INSERT INTO events (
           id, slug, title_ar, title_en, description_ar,
-          image_url, category, city, venue, start_at,
+          image_url, category, city, venue, start_at, event_date,
           schedule_label, amount_from, ticket_provider,
           ticket_url, status, featured
         ) VALUES (
           ?, ?, ?, ?, ?, ?, ?, 'jeddah',
-          ?, ?, ?, ?, ?, ?, 'draft', 0
+          ?, ?, ?, ?, ?, ?, ?, 'draft', 0
         )`
       ).bind(
         eventId,
@@ -181,6 +181,7 @@ export async function POST(request: NextRequest) {
         input.category,
         input.venue,
         input.startAt,
+        input.eventDate,
         input.scheduleLabel,
         input.amountFrom,
         input.ticketProvider,

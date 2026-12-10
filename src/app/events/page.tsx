@@ -8,7 +8,7 @@ import { getEventCategoryLabel } from "@/features/events/domain";
 import { getPublicCardGridLayout } from "@/features/events/components/public-card-grid-layout";
 import { getPublicEventService } from "@/features/events/server/public-event-service";
 
-export const instant = false;
+
 export const dynamic = "force-dynamic";
 
 

@@ -6,6 +6,7 @@ import test from "node:test";
 import { editDraftEvent, nextDraftEditVersion } from "../src/features/admin/server/edit-draft-event.ts";
 
 const migration = readFileSync(new URL("../migrations/0001_admin_foundation.sql", import.meta.url), "utf8");
+const eventDateMigration = readFileSync(new URL("../migrations/0004_event_date.sql", import.meta.url), "utf8");
 
 test("draft edit versions advance within the same millisecond or after clock skew", () => {
   const previous = "2026-11-04T11:16:08.070Z";
@@ -18,6 +19,7 @@ function setup() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   sqlite.exec(migration);
+  sqlite.exec(eventDateMigration);
   const actor = crypto.randomUUID();
   sqlite.prepare("INSERT INTO admin_users (id,google_sub,email,role) VALUES (?,?,?,'owner')")
     .run(actor, "google-sub", "owner@example.test");
@@ -61,6 +63,7 @@ function setup() {
     category: "music",
     venue: "قاعة جدة",
     startAt: null,
+    eventDate: "2099-01-12",
     scheduleLabel: "يعلن لاحقًا",
     amountFrom: 95,
     ticketProvider: "webook",
@@ -73,9 +76,10 @@ test("editing a draft persists validated fields and one transaction audit", asyn
   const { sqlite, db, actor, eventId, previous, valid } = setup();
   try {
     assert.equal(await editDraftEvent(db, actor, eventId, previous, valid), "updated");
-    const row = sqlite.prepare("SELECT title_ar, description_ar, amount_from, status, updated_at FROM events WHERE id = ?").get(eventId);
+    const row = sqlite.prepare("SELECT title_ar, description_ar, event_date, amount_from, status, updated_at FROM events WHERE id = ?").get(eventId);
     assert.equal(row.title_ar, valid.titleAr);
     assert.equal(row.description_ar, valid.descriptionAr);
+    assert.equal(row.event_date, "2099-01-12");
     assert.equal(row.amount_from, 95);
     assert.equal(row.status, "draft");
     assert.notEqual(row.updated_at, previous);

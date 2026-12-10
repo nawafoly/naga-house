@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EventDetailsView } from "@/features/events/components/EventDetailsView";
+import { isTechnicalTestEvent } from "@/features/events/domain/technical-test-event";
 import { getPublicEventService } from "@/features/events/server/public-event-service";
 
-export const instant = false;
+
 export const dynamic = "force-dynamic";
 
 
@@ -46,6 +47,7 @@ export async function generateMetadata({
   return {
     title: event.titleAr,
     description,
+    ...(isTechnicalTestEvent(event.slug) ? { robots: { index: false, follow: false } } : {}),
 
     openGraph: {
       type: "article",
