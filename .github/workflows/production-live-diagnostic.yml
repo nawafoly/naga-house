@@ -23,5 +23,7 @@ jobs:
           node-version: "24"
       - name: Anonymous public Production HTTP and OAuth redirect inspection (NO cookies or credentials)
         run: node scripts/diagnose-production-http.mjs
+      - name: Strict Production prelaunch smoke (read-only, no cookies persisted)
+        run: node scripts/smoke-production.mjs
       - name: No uploads and no database writes
         run: echo "READ_ONLY_PRODUCTION_HTTP_DIAGNOSTIC_PASSED"
