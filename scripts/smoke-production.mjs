@@ -33,12 +33,32 @@ const pages = [
   ["/admin/login", 200, { security: true }],
   ["/account", 307, { redirectTo: "/login" }],
   ["/admin/events", 307, { redirectTo: "/admin/login" }],
-  ["/events/new-year-gala-dinner-rixos-obhur-jeddah-2026", 404, {}],
 ];
 
 for (const [path, expected, opts] of pages) {
   try { await inspect(path, expected, opts); }
   catch (error) { failures++; console.error("FAIL " + path + ": " + (error instanceof Error ? error.message : String(error))); }
+}
+
+// This event may legitimately be a private draft (404) OR a real published
+// event (200). A 200 must carry the correct official ticket source and title.
+try {
+  const eventPath = "/events/new-year-gala-dinner-rixos-obhur-jeddah-2026";
+  const response = await fetch(new URL(eventPath, base), {
+    method: "GET", redirect: "manual", cache: "no-store",
+  });
+  let valid = response.status === 404;
+  if (response.status === 200) {
+    const html = await response.text();
+    valid = html.includes("حفل عشاء رأس السنة")
+      && html.includes("platinumlist.net")
+      && html.includes("110469");
+  }
+  console.log(`${valid ? "PASS" : "FAIL"} ${eventPath}: HTTP ${response.status}`);
+  if (!valid) failures++;
+} catch (error) {
+  failures++;
+  console.error("FAIL Event detail: " + (error instanceof Error ? error.message : String(error)));
 }
 
 for (const [path, expectedCallback] of [
