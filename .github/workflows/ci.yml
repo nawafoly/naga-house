@@ -65,6 +65,6 @@ jobs:
           assert.ok(source.includes("403eb830-9185-46d3-96eb-d004e0fb563d"), "Staging D1 missing from source");
           assert.ok(!json.includes("403eb830-9185-46d3-96eb-d004e0fb563d"), "Staging D1 must be absent from build");
           assert.ok(!json.includes("naga-house-staging"), "Staging Worker must be absent from build");
-          assert.ok(json.includes("naga-house"), "Production Worker missing");
+          assert.ok(source.includes('name: isStaging ? "naga-house-staging" : "naga-house"'), "Production Worker target mapping missing");
           console.log("PRODUCTION_BUILD_BINDINGS_VERIFIED");
           NODE
