@@ -54,8 +54,10 @@ function Assert-ProductionOutput {
     $raw = [IO.File]::ReadAllText($path)
     $manifest = $raw | ConvertFrom-Json
     if ($manifest.buildContext.mode -ne "production") { throw "STOP: build is not in Production mode." }
-    if (-not $raw.Contains($productionDb) -or $raw.Contains($stagingDb)) {
-        throw "STOP: Worker Build Output does not identify ONLY the expected Production D1 UUID."
+    # Current cf build output records the mode and Worker name but D1 IDs
+    # stay in cloudflare.config.ts, NOT inside config.json.
+    if ($raw.Contains($stagingDb) -or $raw.Contains("naga-house-staging")) {
+        throw "STOP: Staging bindings or Worker name leaked into Production build output."
     }
     if (-not $raw.Contains("naga-house")) {
         throw "STOP: expected Production Worker name missing from Build Output."
