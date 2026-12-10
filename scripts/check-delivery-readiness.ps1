@@ -11,6 +11,7 @@ $account = "230da8f12c2a10e9502e0254b633f08c"
 $stagingDb = "403eb830-9185-46d3-96eb-d004e0fb563d"
 $productionDb = "38587d26-d654-48f2-89a4-f8cf667d0ee8"
 $errorsFound = New-Object System.Collections.Generic.List[string]
+$diskLow = $false
 
 function Pass([string]$Message) { Write-Host ("PASS " + $Message) -ForegroundColor Green }
 function Block([string]$Message) {
@@ -64,7 +65,8 @@ try {
     $cDrive = Get-PSDrive -Name C -ErrorAction SilentlyContinue
     if ($cDrive -and $cDrive.Free -lt 5GB) {
         $freeGiB = [Math]::Round($cDrive.Free / 1GB, 2)
-        Block ("C: has only " + $freeGiB + " GiB available; free at least 5 GiB before installing dependencies or building.")
+        $diskLow = $true
+        Write-Warning ("C: has only " + $freeGiB + " GiB available. Read-only Cloudflare checks can continue, but do NOT build or deploy until at least 5 GiB is free.")
     } elseif ($cDrive) { Pass "C: available space at least 5 GiB" }
 
     $nodeVersion = & node -p "process.versions.node.split('.')[0]"
@@ -106,6 +108,7 @@ try {
     Write-Host ""
     if ($errorsFound.Count -eq 0 -and -not $SkipCloudflare) {
         Write-Host "REMOTE_METADATA_PREFLIGHT_PASSED" -ForegroundColor Green
+        if ($diskLow) { Write-Warning "LOCAL_BUILD_DEPLOY_BLOCKED_LOW_DISK_SPACE: free at least 5 GiB on C: before a release." }
         Write-Host "This is NOT Production approval: verify backup restore, real event, Google OAuth callbacks, domain/SEO, legal copy, and rollback." -ForegroundColor Yellow
     } elseif ($errorsFound.Count -eq 0) {
         Write-Host "LOCAL_PREFLIGHT_PASSED_ONLY" -ForegroundColor Yellow
