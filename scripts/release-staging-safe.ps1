@@ -16,6 +16,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $rollbackPath = $null
 $worktreeAdded = $false
 $deployStarted = $false
+$deployCompleted = $false
 
 function Invoke-Native {
     param([string]$Program, [string[]]$Arguments)
@@ -115,12 +116,25 @@ try {
         Write-Host "DEPLOYING STAGING ONLY. Remote D1 migrations and Production are untouched." -ForegroundColor Yellow
         $deployStarted = $true
         Invoke-Native "npx" @("--no-install", "cf", "deploy", "--mode", "staging", "--prebuilt")
+        $deployCompleted = $true
         Invoke-Native "node" @("scripts/smoke-staging.mjs")
         Write-Host "STAGING_RELEASE_PASSED" -ForegroundColor Green
     } catch {
         Write-Warning ("Staging deploy or smoke failed: " + $_.Exception.Message)
         Write-Warning "A Cloudflare API 401/10000 points to credentials or API authorization. Check 'cf auth whoami' and refresh with 'cf auth login' before trying again."
-        if ($deployStarted) {
+        $shouldRestore = $deployCompleted
+        if ($deployStarted -and -not $deployCompleted) {
+            # An API 401 may fail before activation while the previous Worker
+            # is perfectly healthy. Never overwrite a healthy deployment.
+            try {
+                Invoke-Native "node" @("scripts/smoke-staging.mjs")
+                Write-Warning "STAGING_STILL_HEALTHY_NO_ROLLBACK: deploy failed but live smoke passed."
+            } catch {
+                Write-Warning "Live staging smoke failed after the deploy error; recovery is required."
+                $shouldRestore = $true
+            }
+        }
+        if ($shouldRestore) {
             Write-Warning "Attempting to restore the previously tested staging source..."
             $rollbackPath = Join-Path $env:TEMP ("naga-stage-restore-" + [Guid]::NewGuid().ToString("N"))
             try {
