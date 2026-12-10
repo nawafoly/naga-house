@@ -14,6 +14,10 @@ test("current and legacy staging workers opt out of search indexing", () => {
     "noindex, nofollow"
   );
   assert.equal(
+    stagingRobotsHeader("naga-house.housenaga95.workers.dev"),
+    "noindex, nofollow"
+  );
+    assert.equal(
     stagingRobotsHeader("naga-house-staging.nagahouse3.workers.dev"),
     "noindex, nofollow"
   );
@@ -23,14 +27,14 @@ test("current and legacy staging workers opt out of search indexing", () => {
   );
 });
 
-test("production, alternate, and lookalike hosts keep normal SEO", () => {
+test("approved custom-domain candidates and lookalike hosts keep normal SEO", () => {
   for (const hostname of [
     "naga-house.nagahouse3.workers.dev",
     "nagahouse.com",
     "www.nagahouse.com",
     "naga-house-staging.nagahouse3.workers.dev.attacker.test",
     "naga-house-staging.housenaga95.workers.dev.attacker.test",
-    "naga-house.housenaga95.workers.dev",
+    "naga-house.housenaga95.workers.dev.attacker.test",
     "",
   ]) {
     assert.equal(stagingRobotsHeader(hostname), null, hostname);
