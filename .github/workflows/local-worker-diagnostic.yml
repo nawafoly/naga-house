@@ -18,6 +18,7 @@ on:
       - scripts/check-delivery-readiness.ps1
       - scripts/prepare-delivery-on-d.ps1
       - scripts/verify-production-delivery.ps1
+      - scripts/seed-rixos-production-draft.ps1
       - src/**
       - tests/**
   workflow_dispatch:
@@ -65,7 +66,7 @@ jobs:
         run: |
           $tokens = $null
           $parseErrors = $null
-          foreach ($file in @("scripts/release-staging-safe.ps1", "scripts/check-delivery-readiness.ps1", "scripts/prepare-delivery-on-d.ps1", "scripts/release-production-safe.ps1", "scripts/verify-production-delivery.ps1")) {
+          foreach ($file in @("scripts/release-staging-safe.ps1", "scripts/check-delivery-readiness.ps1", "scripts/prepare-delivery-on-d.ps1", "scripts/release-production-safe.ps1", "scripts/verify-production-delivery.ps1", "scripts/seed-rixos-production-draft.ps1")) {
             $tokens = $null
             $parseErrors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$parseErrors) | Out-Null
