@@ -44,8 +44,15 @@ export default defineConfig(({ mode }) => {
         AUTH_GOOGLE_SECRET: bindings.secret(),
         AUTH_SECRET: bindings.secret(),
         ADMIN_BOOTSTRAP_EMAIL: bindings.secret(),
-        RESEND_API_KEY: bindings.secret(),
-        AUTH_EMAIL_FROM: bindings.secret(),
+        // Email sender is not verified for Production yet. Avoid requiring
+        // nonexistent email-provider credentials for a Google-only launch.
+        // Staging retains its existing email credentials and behavior.
+        ...(isStaging
+          ? {
+              RESEND_API_KEY: bindings.secret(),
+              AUTH_EMAIL_FROM: bindings.secret(),
+            }
+          : {}),
       },
     }),
   };
